@@ -1689,6 +1689,64 @@
 
   <div id="toastBox"></div>
 
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    window.__cloudSync = {
+      ready: false,
+      user: null,
+      db: null,
+      appId: typeof __app_id !== "undefined" ? __app_id : "pdm-bkt-pasir-2026",
+      init: async function (onRemoteUpdate) {
+        try {
+          if (typeof __firebase_config === "undefined" || !__firebase_config) return;
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          const auth = getAuth(app);
+          const db = getFirestore(app);
+          this.db = db;
+
+          if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+
+          this.user = auth.currentUser;
+          if (!this.user) return;
+          this.ready = true;
+
+          const stateRef = doc(db, "artifacts", this.appId, "public", "data", "sistem_pengundi_2026", "main_state");
+          onSnapshot(stateRef, (snap) => {
+            if (snap.exists() && typeof onRemoteUpdate === "function") {
+              onRemoteUpdate(snap.data());
+            }
+          }, (err) => {
+            console.warn("Cloud sync listener error:", err);
+          });
+        } catch (e) {
+          console.warn("Cloud sync tidak aktif, menggunakan simpanan pelayar:", e);
+        }
+      },
+      pushState: async function (payload) {
+        if (!this.ready || !this.user || !this.db) return;
+        try {
+          const stateRef = doc(this.db, "artifacts", this.appId, "public", "data", "sistem_pengundi_2026", "main_state");
+          await setDoc(stateRef, {
+            votersJson: JSON.stringify(payload.voters || []),
+            title: payload.title || null,
+            authJson: payload.auth ? JSON.stringify(payload.auth) : null,
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+        } catch (e) {
+          console.warn("Gagal menghantar kemas kini ke awan:", e);
+        }
+      }
+    };
+  </script>
+
   <script>
     (function () {
       "use strict";
@@ -1794,10 +1852,24 @@
       function saveVoters() {
         appState.lastSaved = new Date().toLocaleString("ms-MY");
         safeSet(DB_KEY, JSON.stringify(appState.voters));
+        if (window.__cloudSync && typeof window.__cloudSync.pushState === "function") {
+          window.__cloudSync.pushState({
+            voters: appState.voters,
+            title: appState.title,
+            auth: authStore
+          });
+        }
       }
 
       function saveAuthStore() {
         safeSet(AUTH_KEY, JSON.stringify(authStore));
+        if (window.__cloudSync && typeof window.__cloudSync.pushState === "function") {
+          window.__cloudSync.pushState({
+            voters: appState.voters,
+            title: appState.title,
+            auth: authStore
+          });
+        }
       }
 
       function loadState() {
@@ -2543,6 +2615,7 @@
           appState.title = { main: DEFAULT_TITLE.main, sub: DEFAULT_TITLE.sub };
           safeSet(TITLE_KEY, JSON.stringify(appState.title));
           applyTitles();
+          if (window.__cloudSync) window.__cloudSync.pushState({ voters: appState.voters, title: appState.title, auth: authStore });
           document.getElementById("titleModal").classList.add("hidden");
           showToast("Tajuk sistem dikembalikan ke lalai.");
         });
@@ -2554,6 +2627,7 @@
           appState.title.sub = s || DEFAULT_TITLE.sub;
           safeSet(TITLE_KEY, JSON.stringify(appState.title));
           applyTitles();
+          if (window.__cloudSync) window.__cloudSync.pushState({ voters: appState.voters, title: appState.title, auth: authStore });
           document.getElementById("titleModal").classList.add("hidden");
           showToast("Tajuk sistem telah dikemas kini.");
         });
@@ -2751,6 +2825,42 @@
       applyTitles();
       bindEvents();
       updateAuthScreen();
+
+      if (window.__cloudSync && typeof window.__cloudSync.init === "function") {
+        window.__cloudSync.init(function (remote) {
+          if (!remote) return;
+          var changed = false;
+          if (remote.votersJson) {
+            try {
+              var rv = JSON.parse(remote.votersJson);
+              if (Array.isArray(rv)) {
+                appState.voters = rv.map(normalizeVoter);
+                safeSet(DB_KEY, JSON.stringify(appState.voters));
+                changed = true;
+              }
+            } catch (e) {}
+          }
+          if (remote.title && remote.title.main) {
+            appState.title = remote.title;
+            safeSet(TITLE_KEY, JSON.stringify(appState.title));
+            changed = true;
+          }
+          if (remote.authJson) {
+            try {
+              var ra = JSON.parse(remote.authJson);
+              if (ra && Array.isArray(ra.accounts)) {
+                authStore = ra;
+                safeSet(AUTH_KEY, JSON.stringify(authStore));
+              }
+            } catch (e) {}
+          }
+          if (changed) {
+            appState.lastSaved = new Date().toLocaleString("ms-MY") + " (Selaras Awan)";
+            if (appState.session) renderAll();
+            else applyTitles();
+          }
+        });
+      }
     })();
   </script>
 </body>
