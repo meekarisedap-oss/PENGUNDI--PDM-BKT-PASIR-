@@ -1,1 +1,2757 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SISTEM PENGURUSAN DATA & KEHADIRAN PENGUNDI 2026</title>
+  <style>
+    :root {
+      --bg-base: #06181f;
+      --bg-surface: #0b2631;
+      --bg-card: #0f3240;
+      --bg-card-hover: #133e4f;
+      --bg-input: #071e26;
+      --border-subtle: rgba(34, 211, 238, 0.22);
+      --border-strong: rgba(34, 211, 238, 0.48);
+      --cyan-bright: #22d3ee;
+      --cyan-glow: #67e8f9;
+      --teal-accent: #14b8a6;
+      --text-main: #f0fdfa;
+      --text-muted: #94b8c4;
+      --text-dim: #648b99;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 10px 28px -6px rgba(2, 12, 18, 0.72);
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 13px;
+      max-width: 100vw;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #0e3847 0%, var(--bg-base) 58%);
+      color: var(--text-main);
+      min-height: 100vh;
+      max-width: 100vw;
+      overflow-x: hidden;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(34, 211, 238, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(20, 184, 166, 0.14), transparent 45%),
+        var(--bg-base);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 24px 20px;
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.78);
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid var(--border-subtle);
+      color: var(--cyan-bright);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .login-card h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+
+    .login-card p.subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--cyan-glow);
+      margin-bottom: 5px;
+    }
+
+    .input, .select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--cyan-bright);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.18);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cyan-bright), var(--teal-accent));
+      color: #04151c;
+      box-shadow: 0 6px 18px rgba(34, 211, 238, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border-color: var(--border-subtle);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--cyan-bright);
+      background: var(--bg-card-hover);
+    }
+
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.16);
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.4);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(244, 63, 94, 0.28);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.76rem;
+    }
+
+    .login-links-row {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+    }
+
+    .text-link-btn {
+      background: transparent;
+      border: none;
+      color: var(--cyan-bright);
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 4px 0;
+    }
+
+    .readonly-banner {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border-subtle);
+      text-align: center;
+    }
+
+    .error-banner {
+      background: rgba(244, 63, 94, 0.18);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fecdd3;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      margin-bottom: 12px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(6, 24, 31, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 16px;
+    }
+
+    .topbar-inner {
+      max-width: 1460px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .logo-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.25), rgba(20, 184, 166, 0.25));
+      border: 1px solid var(--cyan-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cyan-bright);
+      font-weight: 900;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .title-text-group {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .title-text-group h1 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      word-break: break-word;
+    }
+
+    .title-text-group p {
+      font-size: 0.78rem;
+      color: var(--cyan-glow);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .edit-title-btn {
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px solid var(--border-subtle);
+      color: var(--cyan-bright);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .session-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.76rem;
+    }
+
+    .user-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--cyan-bright);
+      color: #051820;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+    }
+
+    .app-body-layout {
+      max-width: 1460px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 16px 14px 48px;
+    }
+
+    .sidebar-nav {
+      width: 245px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 84px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sidebar-title {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      padding: 4px 10px 6px;
+      border-bottom: 1px solid rgba(34, 211, 238, 0.12);
+      margin-bottom: 4px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s;
+      width: 100%;
+      justify-content: flex-start;
+      text-align: left;
+      line-height: 1.35;
+    }
+
+    .tab-btn:hover {
+      color: #fff;
+      background: rgba(34, 211, 238, 0.08);
+    }
+
+    .tab-btn.active {
+      background: rgba(34, 211, 238, 0.16);
+      color: var(--cyan-bright);
+      border-color: var(--cyan-bright);
+    }
+
+    .main-wrapper {
+      flex: 1 1 auto;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-header h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--accent-line, var(--cyan-bright));
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-number {
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .kpi-percent {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--cyan-bright);
+    }
+
+    .kpi-sub {
+      margin-top: 6px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .party-grid, .visual-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .party-card, .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 16px;
+    }
+
+    .party-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .party-tag {
+      font-weight: 900;
+      font-size: 0.88rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .vbar-row {
+      margin-bottom: 10px;
+    }
+
+    .vbar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+
+    .vbar-track {
+      height: 10px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .vbar-seg {
+      height: 100%;
+      transition: width 0.35s ease;
+    }
+
+    .saluran-support-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: rgba(6, 24, 31, 0.65);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.74rem;
+      font-weight: 700;
+      align-items: center;
+    }
+
+    .toolbar, .drill-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .toolbar .search-box {
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+
+    .toolbar .filter-item, .drill-bar > div {
+      flex: 1 1 150px;
+      min-width: 0;
+    }
+
+    .summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: rgba(6, 24, 31, 0.78);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 14px;
+    }
+
+    .strip-item {
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .scroll-hint {
+      font-size: 0.74rem;
+      color: var(--cyan-glow);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 62vh;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      min-width: 1520px;
+    }
+
+    table.compact-table, table.report-table {
+      min-width: 760px;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid rgba(34, 211, 238, 0.12);
+      vertical-align: middle;
+    }
+
+    th {
+      background: rgba(6, 24, 31, 0.96);
+      color: var(--cyan-glow);
+      font-weight: 800;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    tr:hover td {
+      background: rgba(34, 211, 238, 0.05);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .b-bn { background: rgba(14, 165, 233, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .b-ph { background: rgba(236, 72, 153, 0.16); color: #f472b6; border: 1px solid rgba(244, 114, 182, 0.35); }
+    .b-pn { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.35); }
+    .b-none { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
+    .b-ahli { background: rgba(34, 211, 238, 0.16); color: var(--cyan-bright); border: 1px solid rgba(34, 211, 238, 0.35); }
+    .b-bukan { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); }
+
+    .att-toggle {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .att-1 {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.5);
+    }
+
+    .att-0 {
+      background: rgba(244, 63, 94, 0.18);
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.45);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 10, 15, 0.84);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 100;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+    }
+
+    .modal-box.narrow {
+      max-width: 460px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--cyan-bright);
+    }
+
+    .close-x {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+    }
+
+    .modal-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    #whitePrintSheetModal {
+      display: none;
+    }
+
+    #whitePrintSheetModal:not(.hidden) {
+      display: flex;
+    }
+
+    .white-sheet-paper {
+      width: 100%;
+      max-width: 1120px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #ffffff;
+      color: #111827;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+      border: 1px solid #d1d5db;
+    }
+
+    .white-sheet-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 2px solid #e5e7eb;
+    }
+
+    .white-sheet-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+
+    .white-sheet-meta {
+      font-size: 0.82rem;
+      color: #374151;
+      margin-bottom: 12px;
+    }
+
+    .white-sheet-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: #ffffff;
+      border: 1px solid #9ca3af;
+      border-radius: 6px;
+    }
+
+    .white-sheet-table {
+      width: 100%;
+      min-width: 780px;
+      border-collapse: collapse;
+      font-size: 10pt;
+      background: #ffffff;
+      color: #111827;
+    }
+
+    .white-sheet-table th,
+    .white-sheet-table td {
+      background: #ffffff !important;
+      color: #111827 !important;
+      border: 1px solid #6b7280 !important;
+      padding: 6px 8px !important;
+      text-align: left !important;
+      vertical-align: middle !important;
+      white-space: normal !important;
+      position: static !important;
+    }
+
+    .white-sheet-table th {
+      background: #f3f4f6 !important;
+      font-weight: 800 !important;
+      font-size: 9.5pt !important;
+      text-transform: none !important;
+    }
+
+    #toastBox {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: calc(100vw - 32px);
+    }
+
+    .toast {
+      background: #0d3b49;
+      border: 1px solid var(--cyan-bright);
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    @media print {
+      .topbar, .sidebar-nav, .no-print, #toastBox {
+        display: none !important;
+      }
+      body {
+        background: #fff !important;
+        color: #000 !important;
+      }
+      .app-body-layout {
+        display: block !important;
+        padding: 0 !important;
+      }
+      .panel, .kpi-card, .party-card {
+        background: #fff !important;
+        color: #000 !important;
+        border: 1px solid #ccc !important;
+        box-shadow: none !important;
+      }
+      .table-wrap {
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      table {
+        min-width: 0 !important;
+        font-size: 9pt !important;
+      }
+      th, td {
+        color: #000 !important;
+        border: 1px solid #ccc !important;
+        position: static !important;
+      }
+
+      body.print-name-list {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      body.print-name-list #appShell > :not(.app-body-layout),
+      body.print-name-list .app-body-layout > :not(.main-wrapper),
+      body.print-name-list .main-wrapper > :not(#tab-voters),
+      body.print-name-list #tab-voters > :not(#whitePrintSheetModal) {
+        display: none !important;
+      }
+      body.print-name-list #whitePrintSheetModal {
+        display: block !important;
+        position: static !important;
+        inset: auto !important;
+        background: #ffffff !important;
+        backdrop-filter: none !important;
+        padding: 0 !important;
+      }
+      body.print-name-list .white-sheet-paper {
+        max-width: none !important;
+        max-height: none !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+      }
+      body.print-name-list .white-sheet-toolbar {
+        display: none !important;
+      }
+      body.print-name-list .white-sheet-title {
+        font-size: 13pt !important;
+        color: #000000 !important;
+      }
+      body.print-name-list .white-sheet-meta {
+        font-size: 9.5pt !important;
+        color: #111827 !important;
+      }
+      body.print-name-list .white-sheet-table-wrap {
+        overflow: visible !important;
+        border: none !important;
+      }
+      body.print-name-list .white-sheet-table {
+        width: 100% !important;
+        min-width: 0 !important;
+        font-size: 10pt !important;
+      }
+      body.print-name-list .white-sheet-table th,
+      body.print-name-list .white-sheet-table td {
+        padding: 6px 7px !important;
+        font-size: 10pt !important;
+        color: #000000 !important;
+        background: #ffffff !important;
+        border: 1px solid #374151 !important;
+      }
+      body.print-name-list .white-sheet-table th {
+        background: #e5e7eb !important;
+      }
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+    }
+
+    @media (max-width: 768px) {
+      html {
+        font-size: 12px;
+      }
+      .app-body-layout {
+        flex-direction: column;
+        gap: 10px;
+        padding: 10px 8px 36px;
+      }
+      .sidebar-nav {
+        position: static;
+        width: 100%;
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 8px;
+      }
+      .sidebar-title {
+        display: none;
+      }
+      .tab-btn {
+        width: auto;
+        white-space: nowrap;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="loginScreen" class="login-wrapper">
+    <div class="login-card">
+      <div class="brand-badge">PORTAL PILIHAN RAYA • 2026</div>
+      <h1 id="loginTitleDisplay">SISTEM PENGURUSAN DATA & KEHADIRAN PENGUNDI 2026</h1>
+      <p class="subtitle" id="loginSubDisplay">Sila log masuk untuk mengakses papan pemuka analitik dan rekod kehadiran pengundi.</p>
+
+      <form id="loginForm" action="javascript:void(0);" onsubmit="return false;" novalidate>
+        <div class="form-group">
+          <label for="inputUser">ID Pengguna</label>
+          <input type="text" id="inputUser" class="input" placeholder="Masukkan ID Pengguna" autocomplete="username" required />
+        </div>
+        <div class="form-group">
+          <label for="inputPass">Kata Laluan</label>
+          <input type="password" id="inputPass" class="input" placeholder="Masukkan Kata Laluan" autocomplete="current-password" required />
+        </div>
+        <div id="loginErr" class="error-banner hidden"></div>
+        <button type="button" id="btnSubmitLogin" class="btn btn-primary" style="width:100%;padding:12px;">
+          Masuk Ke Dashboard 2026
+        </button>
+      </form>
+
+      <div class="login-links-row">
+        <button type="button" id="btnOpenForgotModal" class="text-link-btn">Lupa Kata Laluan?</button>
+        <span style="color:var(--text-dim);font-size:0.74rem;">Akses Terkawal Admin &amp; Petugas</span>
+      </div>
+
+      <div class="readonly-banner">
+        <button type="button" id="btnEnterReadOnly" class="btn btn-secondary" style="width:100%;padding:10px;">
+          Paparan Awam / Ahli (Bacaan Sahaja)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="appShell" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="title-area">
+          <div class="logo-box">2026</div>
+          <div class="title-text-group">
+            <h1>
+              <span id="headerMainTitle">SISTEM PENGURUSAN DATA & KEHADIRAN PENGUNDI 2026</span>
+              <button type="button" class="edit-title-btn no-print" id="btnOpenTitleModal">Edit Tajuk</button>
+            </h1>
+            <p id="headerSubTitle">Dashboard Utama • Statistik Masa Nyata</p>
+          </div>
+        </div>
+
+        <div class="session-controls no-print">
+          <div class="user-chip">
+            <div class="user-avatar" id="userAvatar">A</div>
+            <div>
+              <strong id="userNameText" style="color:#fff;">Admin Utama</strong>
+              <span id="userRoleBadge" class="badge b-ahli" style="margin-left:4px;">ADMIN</span>
+            </div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnOpenChangePw">Tukar Kata Laluan</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btnLogout">Log Keluar</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="app-body-layout">
+      <aside class="sidebar-nav no-print" aria-label="Navigasi Modul Sistem">
+        <div class="sidebar-title">MENU UTAMA SISTEM</div>
+        <button type="button" class="tab-btn active" data-tab="dashboard">DASHBOARD UTAMA</button>
+        <button type="button" class="tab-btn" data-tab="voters">KEMAS KINI DATA AHLI &amp; KEHADIRAN</button>
+        <button type="button" class="tab-btn" data-tab="reports">LAPORAN TERPERINCI</button>
+        <button type="button" class="tab-btn" data-tab="system">IMPORT / EKSPORT CSV</button>
+      </aside>
+
+      <main class="main-wrapper">
+        <section id="tab-dashboard" class="tab-pane">
+          <div class="section-header">
+            <h2>Ringkasan Eksekutif &amp; Statistik Masa Nyata</h2>
+            <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+              <span class="badge b-ahli" style="padding:7px 12px;font-size:0.78rem;">
+                Kemas Kini Langsung: <strong id="badgeHadir">0</strong> / <strong id="badgeTotal">0</strong> Hadir
+              </span>
+              <button type="button" class="btn btn-primary btn-sm" id="btnQuickAddFromDash">+ Tambah Pengundi</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card" style="--accent-line:#22d3ee;">
+              <div class="kpi-label">Jumlah Keseluruhan Pengundi</div>
+              <div class="kpi-value-row">
+                <div class="kpi-number" id="kpiTotal">0</div>
+                <span class="kpi-percent">100%</span>
+              </div>
+              <div class="kpi-sub">Semua rekod pengundi berdaftar</div>
+            </div>
+
+            <div class="kpi-card" style="--accent-line:#10b981;">
+              <div class="kpi-label">Jumlah Hadir (Kod = 1)</div>
+              <div class="kpi-value-row">
+                <div class="kpi-number" id="kpiHadir" style="color:#34d399;">0</div>
+                <span class="kpi-percent" id="kpiHadirPct" style="background:rgba(16,185,129,0.16);color:#6ee7b7;">0%</span>
+              </div>
+              <div class="kpi-sub">Telah hadir mengundi</div>
+            </div>
+
+            <div class="kpi-card" style="--accent-line:#f43f5e;">
+              <div class="kpi-label">Tidak Hadir (Kod = 0)</div>
+              <div class="kpi-value-row">
+                <div class="kpi-number" id="kpiTidak" style="color:#fb7185;">0</div>
+                <span class="kpi-percent" id="kpiTidakPct" style="background:rgba(244,63,94,0.16);color:#fda4af;">0%</span>
+              </div>
+              <div class="kpi-sub">Belum / tidak hadir mengundi</div>
+            </div>
+
+            <div class="kpi-card" style="--accent-line:#38bdf8;">
+              <div class="kpi-label">Jumlah Ahli Parti</div>
+              <div class="kpi-value-row">
+                <div class="kpi-number" id="kpiAhli">0</div>
+                <span class="kpi-percent" id="kpiAhliPct">0%</span>
+              </div>
+              <div class="kpi-sub" id="sayapSummaryText">G: 0 | W: 0 | Y: 0 | P: 0</div>
+            </div>
+
+            <div class="kpi-card" style="--accent-line:#94a3b8;">
+              <div class="kpi-label">Jumlah Bukan Ahli</div>
+              <div class="kpi-value-row">
+                <div class="kpi-number" id="kpiBukan">0</div>
+                <span class="kpi-percent" id="kpiBukanPct" style="background:rgba(148,163,184,0.18);color:#cbd5e1;">0%</span>
+              </div>
+              <div class="kpi-sub">Pengundi atas pagar / tiada No. Ahli</div>
+            </div>
+
+            <div class="kpi-card" style="--accent-line:#14b8a6;">
+              <div class="kpi-label">Liputan Cawangan &amp; Bahagian</div>
+              <div class="kpi-value-row">
+                <div class="kpi-number" id="kpiCawBah">0 / 0</div>
+                <span class="kpi-percent">AKTIF</span>
+              </div>
+              <div class="kpi-sub">Cawangan berdaftar / Bahagian</div>
+            </div>
+          </div>
+
+          <div class="party-grid">
+            <div class="party-card">
+              <div class="party-top">
+                <span class="party-tag b-bn">BARISAN NASIONAL (BN)</span>
+                <span style="font-size:0.78rem;color:#38bdf8;font-weight:700;">Hadir Sahaja</span>
+              </div>
+              <div class="kpi-value-row">
+                <div class="kpi-number" id="valBN" style="color:#38bdf8;">0</div>
+                <div class="kpi-percent b-bn" id="pctBN">0%</div>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="barBN" style="width:0%;background:#0ea5e9;"></div>
+              </div>
+              <div class="kpi-sub">Jumlah pengundi hadir menyokong BN</div>
+            </div>
+
+            <div class="party-card">
+              <div class="party-top">
+                <span class="party-tag b-ph">PAKATAN HARAPAN (PH)</span>
+                <span style="font-size:0.78rem;color:#f472b6;font-weight:700;">Hadir Sahaja</span>
+              </div>
+              <div class="kpi-value-row">
+                <div class="kpi-number" id="valPH" style="color:#f472b6;">0</div>
+                <div class="kpi-percent b-ph" id="pctPH">0%</div>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="barPH" style="width:0%;background:#ec4899;"></div>
+              </div>
+              <div class="kpi-sub">Jumlah pengundi hadir menyokong PH</div>
+            </div>
+
+            <div class="party-card">
+              <div class="party-top">
+                <span class="party-tag b-pn">PERIKATAN NASIONAL (PN)</span>
+                <span style="font-size:0.78rem;color:#34d399;font-weight:700;">Hadir Sahaja</span>
+              </div>
+              <div class="kpi-value-row">
+                <div class="kpi-number" id="valPN" style="color:#34d399;">0</div>
+                <div class="kpi-percent b-pn" id="pctPN">0%</div>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="barPN" style="width:0%;background:#10b981;"></div>
+              </div>
+              <div class="kpi-sub">Jumlah pengundi hadir menyokong PN</div>
+            </div>
+          </div>
+
+          <div class="visual-grid">
+            <div class="panel" style="margin-bottom:0;">
+              <h3 style="font-size:0.94rem;color:var(--cyan-bright);margin-bottom:12px;">Peratusan Sokongan Parti (Hadir Sahaja)</h3>
+              <div id="dashSupportVisual"></div>
+            </div>
+
+            <div class="panel" style="margin-bottom:0;">
+              <h3 style="font-size:0.94rem;color:var(--cyan-bright);margin-bottom:12px;">Taburan Sayap Ahli (G, W, Y, P) &amp; Bukan Ahli</h3>
+              <div id="dashSayapVisual"></div>
+            </div>
+          </div>
+
+          <div class="visual-grid" style="margin-top:14px;">
+            <div class="panel" style="margin-bottom:0;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+                <h3 style="font-size:0.94rem;color:var(--cyan-bright);margin:0;">Saluran 1 — Hadir &amp; Tidak Hadir Mengikut Kaum</h3>
+                <span class="badge b-ahli" id="dashSaluran1Badge">Jumlah: 0 | Hadir: 0 | Tidak: 0</span>
+              </div>
+              <div id="dashSaluran1Support" class="saluran-support-strip"></div>
+              <div class="table-wrap" style="max-height:none;">
+                <table class="compact-table">
+                  <thead>
+                    <tr>
+                      <th>Kaum</th>
+                      <th>Jumlah</th>
+                      <th>Hadir</th>
+                      <th>Tidak Hadir</th>
+                      <th>% Hadir</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashSaluran1Body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel" style="margin-bottom:0;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+                <h3 style="font-size:0.94rem;color:var(--cyan-bright);margin:0;">Saluran 2 — Hadir &amp; Tidak Hadir Mengikut Kaum</h3>
+                <span class="badge b-ahli" id="dashSaluran2Badge">Jumlah: 0 | Hadir: 0 | Tidak: 0</span>
+              </div>
+              <div id="dashSaluran2Support" class="saluran-support-strip"></div>
+              <div class="table-wrap" style="max-height:none;">
+                <table class="compact-table">
+                  <thead>
+                    <tr>
+                      <th>Kaum</th>
+                      <th>Jumlah</th>
+                      <th>Hadir</th>
+                      <th>Tidak Hadir</th>
+                      <th>% Hadir</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashSaluran2Body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-voters" class="tab-pane hidden">
+          <div class="section-header">
+            <h2>Kemas Kini Data Ahli &amp; Kehadiran (15 Lajur)</h2>
+            <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" id="btnAddVoter">+ Tambah Rekod Pengundi</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnPrintNameList">Cetak Senarai Nama</button>
+              <button type="button" class="btn btn-danger btn-sm" id="btnClearAllCrud">Kosongkan Semua Data</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="toolbar no-print">
+              <div class="search-box">
+                <input type="text" id="searchInput" class="input" placeholder="Cari nama, No KP, No Ahli, Cawangan, Bahagian, No Tel..." />
+              </div>
+              <div class="filter-item">
+                <select id="filterCawangan" class="select">
+                  <option value="">Semua Cawangan</option>
+                </select>
+              </div>
+              <div class="filter-item">
+                <select id="filterBahagian" class="select">
+                  <option value="">Semua Bahagian</option>
+                </select>
+              </div>
+              <div class="filter-item">
+                <select id="filterParti" class="select">
+                  <option value="">Semua Sokongan</option>
+                  <option value="BN">BN</option>
+                  <option value="PH">PH</option>
+                  <option value="PN">PN</option>
+                  <option value="NONE">Tiada / Kosong</option>
+                </select>
+              </div>
+              <div class="filter-item">
+                <select id="filterSayap" class="select">
+                  <option value="">Semua Kategori Ahli</option>
+                  <option value="G">G - Cawangan</option>
+                  <option value="W">W - Wanita</option>
+                  <option value="Y">Y - Pemuda</option>
+                  <option value="P">P - Puteri</option>
+                  <option value="-">- (Bukan Ahli)</option>
+                </select>
+              </div>
+              <div class="filter-item">
+                <select id="filterStatus" class="select">
+                  <option value="">Semua Kehadiran</option>
+                  <option value="1">1 - Hadir</option>
+                  <option value="0">0 - Tidak Hadir</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="scroll-hint no-print">
+              <span id="tableCountInfo">Memaparkan 0 daripada 0 rekod</span>
+              <span>Skrol ke kanan untuk melihat kesemua 15 lajur</span>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>1. No Siri</th>
+                    <th>2. Nama</th>
+                    <th>3. No KP</th>
+                    <th>4. Tarikh Lahir</th>
+                    <th>5. Kaum</th>
+                    <th>6. Umur</th>
+                    <th>7. No Ahli</th>
+                    <th>8. Cawangan</th>
+                    <th>9. Bahagian</th>
+                    <th>10. No Tel</th>
+                    <th>11. Alamat</th>
+                    <th>12. Sokongan</th>
+                    <th>13. Kategori Ahli</th>
+                    <th>14. Kehadiran</th>
+                    <th>15. Saluran</th>
+                    <th class="no-print">Tindakan</th>
+                  </tr>
+                </thead>
+                <tbody id="votersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="whitePrintSheetModal" class="modal-backdrop hidden">
+            <div class="white-sheet-paper">
+              <div class="white-sheet-toolbar no-print">
+                <strong style="color:#111827;font-size:0.92rem;">Pratonton Lembaran Cetakan Senarai Nama (A4 Melintang)</strong>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-primary btn-sm" id="btnExecWhitePrint">Cetak / Simpan PDF</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btnCloseWhiteSheet">Tutup</button>
+                </div>
+              </div>
+              <div class="white-sheet-title" id="whiteSheetTitle">SENARAI NAMA PENGUNDI</div>
+              <div class="white-sheet-meta" id="whiteSheetMeta"></div>
+              <div class="white-sheet-table-wrap">
+                <table class="white-sheet-table">
+                  <thead>
+                    <tr>
+                      <th>No Siri</th>
+                      <th>Nama</th>
+                      <th>No KP</th>
+                      <th>No Ahli</th>
+                      <th>Cawangan</th>
+                      <th>Bahagian</th>
+                      <th>No Tel</th>
+                      <th>Kat. Ahli</th>
+                      <th>Kehadiran</th>
+                      <th>Saluran</th>
+                    </tr>
+                  </thead>
+                  <tbody id="whiteSheetTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-reports" class="tab-pane hidden">
+          <div class="section-header">
+            <h2>Laporan Terperinci &amp; Analisis Mengikut Kategori</h2>
+            <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnPrintReport">Cetak / Simpan PDF</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btnExportReportCsv">Eksport Laporan CSV</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="drill-bar no-print">
+              <div>
+                <label for="repDimension" style="display:block;font-size:0.74rem;font-weight:700;color:var(--cyan-glow);margin-bottom:4px;">Dimensi Laporan</label>
+                <select id="repDimension" class="select">
+                  <option value="cawangan">Mengikut Cawangan</option>
+                  <option value="bahagian">Mengikut Bahagian</option>
+                  <option value="sokongan">Mengikut Sokongan Parti (Hadir)</option>
+                  <option value="kategoriAhli">Mengikut Kategori Ahli (G/W/Y/P/-)</option>
+                  <option value="kaum">Mengikut Kaum</option>
+                  <option value="saluran">Mengikut Saluran</option>
+                </select>
+              </div>
+              <div>
+                <label for="repCawangan" style="display:block;font-size:0.74rem;font-weight:700;color:var(--cyan-glow);margin-bottom:4px;">Tapis Cawangan</label>
+                <select id="repCawangan" class="select">
+                  <option value="">Semua Cawangan</option>
+                </select>
+              </div>
+              <div>
+                <label for="repBahagian" style="display:block;font-size:0.74rem;font-weight:700;color:var(--cyan-glow);margin-bottom:4px;">Tapis Bahagian</label>
+                <select id="repBahagian" class="select">
+                  <option value="">Semua Bahagian</option>
+                </select>
+              </div>
+              <div>
+                <label for="repKehadiran" style="display:block;font-size:0.74rem;font-weight:700;color:var(--cyan-glow);margin-bottom:4px;">Tapis Kehadiran</label>
+                <select id="repKehadiran" class="select">
+                  <option value="">Semua Kehadiran</option>
+                  <option value="1">Hadir Sahaja (1)</option>
+                  <option value="0">Tidak Hadir Sahaja (0)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="summary-strip" id="repSummaryStrip"></div>
+
+            <div class="table-wrap" style="max-height:none;">
+              <table class="report-table">
+                <thead>
+                  <tr>
+                    <th id="repDimHeader">Cawangan</th>
+                    <th>Jumlah Pengundi</th>
+                    <th>Hadir (1)</th>
+                    <th>Tidak Hadir (0)</th>
+                    <th>% Hadir</th>
+                    <th>Ahli</th>
+                    <th>Bukan Ahli</th>
+                    <th>BN (Hadir)</th>
+                    <th>PH (Hadir)</th>
+                    <th>PN (Hadir)</th>
+                  </tr>
+                </thead>
+                <tbody id="repTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-system" class="tab-pane hidden">
+          <div class="section-header">
+            <h2>Pengurusan Fail CSV (15 Lajur Rasmi) &amp; Sandaran Data</h2>
+          </div>
+
+          <div class="visual-grid">
+            <div class="panel">
+              <h3 style="font-size:0.95rem;color:var(--cyan-bright);margin-bottom:8px;">Eksport &amp; Import CSV (15 Tajuk Rasmi)</h3>
+              <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:12px;">
+                Susunan lajur rasmi sistem: <strong style="color:#fff;">No Siri, Nama, No KP, Tarikh Lahir, Kaum, Umur, No Ahli, Cawangan, Bahagian, No Tel, Alamat, Sokongan, Kategori Ahli, Kehadiran, Saluran</strong>.
+              </p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary" id="btnExportCsvMain">Muat Turun CSV (15 Lajur)</button>
+                <button type="button" class="btn btn-secondary" id="btnImportCsv">Import Fail CSV</button>
+                <input type="file" id="csvFileInput" accept=".csv,text/csv" class="hidden" />
+              </div>
+            </div>
+
+            <div class="panel">
+              <h3 style="font-size:0.95rem;color:var(--cyan-bright);margin-bottom:8px;">Sandaran JSON &amp; Tetapan Semula Pangkalan Data</h3>
+              <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:12px;">
+                Gunakan <strong>Kosongkan Semua Data</strong> untuk memadam semua rekod semasa sebelum memuat naik fail CSV sebenar.
+              </p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary" id="btnBackupJson">Muat Turun Sandaran JSON</button>
+                <button type="button" class="btn btn-secondary" id="btnRestoreJson">Pulih Sandaran JSON</button>
+                <button type="button" class="btn btn-danger" id="btnClearAllSystem">Kosongkan Semua Data</button>
+                <button type="button" class="btn btn-secondary" id="btnResetSample">Muat Data Contoh</button>
+                <input type="file" id="jsonFileInput" accept=".json,application/json" class="hidden" />
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3 style="font-size:0.92rem;color:var(--cyan-bright);margin-bottom:8px;">Status Penyimpanan Tempatan</h3>
+            <p id="storageStatusText" style="font-size:0.82rem;color:var(--text-muted);"></p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="voterModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="voterModalTitle">Tambah Rekod Pengundi Baharu</h3>
+        <button type="button" class="close-x" id="btnCloseVoterModal">&times;</button>
+      </div>
+
+      <form id="voterForm">
+        <input type="hidden" id="editVoterId" />
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="fNoSiri">1. No Siri *</label>
+            <input type="text" id="fNoSiri" class="input" required />
+          </div>
+          <div class="form-group">
+            <label for="fNama">2. Nama Penuh *</label>
+            <input type="text" id="fNama" class="input" required />
+          </div>
+          <div class="form-group">
+            <label for="fNoKp">3. No KP *</label>
+            <input type="text" id="fNoKp" class="input" required />
+          </div>
+          <div class="form-group">
+            <label for="fTarikhLahir">4. Tarikh Lahir</label>
+            <input type="text" id="fTarikhLahir" class="input" />
+          </div>
+          <div class="form-group">
+            <label for="fKaum">5. Kaum</label>
+            <select id="fKaum" class="select">
+              <option value="Melayu">Melayu</option>
+              <option value="Cina">Cina</option>
+              <option value="India">India</option>
+              <option value="Lain-lain">Lain-lain</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="fUmur">6. Umur</label>
+            <input type="number" id="fUmur" class="input" min="18" max="120" />
+          </div>
+          <div class="form-group">
+            <label for="fNoAhli">7. No Ahli</label>
+            <input type="text" id="fNoAhli" class="input" />
+          </div>
+          <div class="form-group">
+            <label for="fCawangan">8. Cawangan *</label>
+            <input type="text" id="fCawangan" class="input" required />
+          </div>
+          <div class="form-group">
+            <label for="fBahagian">9. Bahagian *</label>
+            <input type="text" id="fBahagian" class="input" required />
+          </div>
+          <div class="form-group">
+            <label for="fNoTel">10. No Tel</label>
+            <input type="text" id="fNoTel" class="input" />
+          </div>
+          <div class="form-group">
+            <label for="fSokongan">12. Sokongan Parti</label>
+            <select id="fSokongan" class="select">
+              <option value="">-- Tiada / Kosong --</option>
+              <option value="BN">BN</option>
+              <option value="PH">PH</option>
+              <option value="PN">PN</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="fKategoriAhli">13. Kategori Ahli</label>
+            <select id="fKategoriAhli" class="select">
+              <option value="-">- (Bukan Ahli)</option>
+              <option value="G">G - Cawangan</option>
+              <option value="W">W - Wanita</option>
+              <option value="Y">Y - Pemuda</option>
+              <option value="P">P - Puteri</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="fKehadiran">14. Kehadiran</label>
+            <select id="fKehadiran" class="select">
+              <option value="0">0 - Tidak Hadir</option>
+              <option value="1">1 - Hadir</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="fSaluran">15. Saluran</label>
+            <input type="text" id="fSaluran" class="input" />
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:6px;">
+          <label for="fAlamat">11. Alamat</label>
+          <input type="text" id="fAlamat" class="input" />
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" id="btnCancelVoterModal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Rekod</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="titleModal" class="modal-backdrop hidden">
+    <div class="modal-box narrow">
+      <div class="modal-head">
+        <h3>Sunting Tajuk Sistem</h3>
+        <button type="button" class="close-x" id="btnCloseTitleModal">&times;</button>
+      </div>
+      <form id="titleForm">
+        <div class="form-group">
+          <label for="inpSysMain">Tajuk Utama Sistem</label>
+          <input type="text" id="inpSysMain" class="input" required />
+        </div>
+        <div class="form-group">
+          <label for="inpSysSub">Sarikata / Kawasan / Bahagian</label>
+          <input type="text" id="inpSysSub" class="input" />
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" id="btnResetTitle">Reset Lalai</button>
+          <button type="submit" class="btn btn-primary">Simpan Tajuk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="clearAllModal" class="modal-backdrop hidden">
+    <div class="modal-box narrow">
+      <div class="modal-head">
+        <h3>Kosongkan Semua Data Pengundi?</h3>
+        <button type="button" class="close-x" id="btnCloseClearAll">&times;</button>
+      </div>
+      <p style="font-size:0.84rem;color:var(--text-muted);">
+        Semua rekod pengundi semasa akan dipadam dan statistik akan kembali kepada <strong>0</strong>.
+      </p>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary" id="btnCancelClearAll">Batal</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmClearAll">Ya, Kosongkan Semua</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="changePwModal" class="modal-backdrop hidden">
+    <div class="modal-box narrow">
+      <div class="modal-head">
+        <h3>Tukar Kata Laluan &amp; Kod Pemulihan</h3>
+        <button type="button" class="close-x" id="btnCloseChangePw">&times;</button>
+      </div>
+      <form id="changePwForm">
+        <div class="form-group" id="cpTargetGroup">
+          <label for="cpTargetUser">Akaun Yang Hendak Ditukar</label>
+          <select id="cpTargetUser" class="select">
+            <option value="admin">Admin Utama (admin)</option>
+            <option value="petugas">Petugas Lapangan (petugas)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="cpCurrentPass">Kata Laluan Semasa Anda *</label>
+          <input type="password" id="cpCurrentPass" class="input" required />
+        </div>
+        <div class="form-group">
+          <label for="cpNewPass">Kata Laluan Baharu (Minima 6 aksara) *</label>
+          <input type="password" id="cpNewPass" class="input" required minlength="6" />
+        </div>
+        <div class="form-group">
+          <label for="cpConfirmPass">Sahkan Kata Laluan Baharu *</label>
+          <input type="password" id="cpConfirmPass" class="input" required minlength="6" />
+        </div>
+        <div class="form-group" id="cpRecoveryGroup">
+          <label for="cpRecoveryKey">Kod Pemulihan Induk Admin</label>
+          <input type="text" id="cpRecoveryKey" class="input" />
+        </div>
+        <div id="cpErr" class="error-banner hidden"></div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" id="btnCancelChangePw">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Kata Laluan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="forgotPwModal" class="modal-backdrop hidden">
+    <div class="modal-box narrow">
+      <div class="modal-head">
+        <h3>Pemulihan Kata Laluan</h3>
+        <button type="button" class="close-x" id="btnCloseForgotPw">&times;</button>
+      </div>
+      <form id="forgotPwForm">
+        <div class="form-group">
+          <label for="fpTargetUser">Pilih Akaun</label>
+          <select id="fpTargetUser" class="select">
+            <option value="admin">Admin Utama (admin)</option>
+            <option value="petugas">Petugas Lapangan (petugas)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="fpRecoveryCode">Kod Pemulihan Induk *</label>
+          <input type="password" id="fpRecoveryCode" class="input" required />
+        </div>
+        <div class="form-group">
+          <label for="fpNewPass">Kata Laluan Baharu (Minima 6 aksara) *</label>
+          <input type="password" id="fpNewPass" class="input" required minlength="6" />
+        </div>
+        <div class="form-group">
+          <label for="fpConfirmPass">Sahkan Kata Laluan Baharu *</label>
+          <input type="password" id="fpConfirmPass" class="input" required minlength="6" />
+        </div>
+        <div id="fpErr" class="error-banner hidden"></div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" id="btnCancelForgotPw">Batal</button>
+          <button type="submit" class="btn btn-primary">Tetapkan Semula Kata Laluan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastBox"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var DB_KEY = "pengundi_2026_15lajur_v1";
+      var TITLE_KEY = "pengundi_2026_title_v1";
+      var SESSION_KEY = "pengundi_2026_session_v1";
+      var AUTH_KEY = "pengundi_2026_auth_v1";
+
+      var DEFAULT_TITLE = {
+        main: "SISTEM PENGURUSAN DATA & KEHADIRAN PENGUNDI 2026",
+        sub: "Dashboard Utama • Statistik Masa Nyata"
+      };
+
+      var DEFAULT_AUTH = {
+        recoveryCode: "PEMULIHAN2026",
+        accounts: [
+          { user: "admin", pass: "admin123", name: "Admin Utama", role: "Admin" },
+          { user: "petugas", pass: "petugas123", name: "Petugas Lapangan", role: "Petugas" }
+        ]
+      };
+
+      var TODAY = new Date().toISOString().slice(0, 10);
+      var memoryStorage = {};
+
+      function safeGet(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
+        }
+      }
+
+      function safeSet(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (e) {
+          memoryStorage[key] = String(val);
+        }
+      }
+
+      function safeRemove(key) {
+        try {
+          window.localStorage.removeItem(key);
+        } catch (e) {
+          delete memoryStorage[key];
+        }
+      }
+
+      var SAMPLE_DATA = [
+        { id: "v1", noSiri: "001", nama: "Ahmad bin Ismail", noKp: "780412015321", tarikhLahir: "12/04/1978", kaum: "Melayu", umur: "48", noAhli: "A10234", cawangan: "Taman Seri", bahagian: "Hulu Langat", noTel: "0123456789", alamat: "No 12, Jalan Seri 1, Taman Seri", sokongan: "BN", kategoriAhli: "G", kehadiran: 1, saluran: "1", tarikhRekod: TODAY },
+        { id: "v2", noSiri: "002", nama: "Siti Aminah binti Yusof", noKp: "820919016412", tarikhLahir: "19/09/1982", kaum: "Melayu", umur: "44", noAhli: "A10235", cawangan: "Taman Seri", bahagian: "Hulu Langat", noTel: "0139876543", alamat: "No 45, Jalan Seri 3, Taman Seri", sokongan: "BN", kategoriAhli: "W", kehadiran: 1, saluran: "1", tarikhRekod: TODAY },
+        { id: "v3", noSiri: "003", nama: "Muhammad Hafiz bin Zulkifli", noKp: "000411015075", tarikhLahir: "11/04/2000", kaum: "Melayu", umur: "26", noAhli: "A10890", cawangan: "Kampung Baru", bahagian: "Hulu Langat", noTel: "0172233445", alamat: "Lot 88, Kampung Baru", sokongan: "PN", kategoriAhli: "Y", kehadiran: 1, saluran: "2", tarikhRekod: TODAY },
+        { id: "v4", noSiri: "004", nama: "Nurul Izzah binti Rahman", noKp: "010722105544", tarikhLahir: "22/07/2001", kaum: "Melayu", umur: "25", noAhli: "A10912", cawangan: "Kampung Baru", bahagian: "Hulu Langat", noTel: "0187654321", alamat: "No 9, Lorong Melur, Kampung Baru", sokongan: "PH", kategoriAhli: "P", kehadiran: 1, saluran: "2", tarikhRekod: TODAY },
+        { id: "v5", noSiri: "005", nama: "Tan Wei Ming", noKp: "851103105119", tarikhLahir: "03/11/1985", kaum: "Cina", umur: "41", noAhli: "", cawangan: "Taman Indah", bahagian: "Hulu Langat", noTel: "0165544332", alamat: "No 28, Jalan Indah 5", sokongan: "PH", kategoriAhli: "-", kehadiran: 1, saluran: "1", tarikhRekod: TODAY },
+        { id: "v6", noSiri: "006", nama: "Ravi a/l Subramaniam", noKp: "750328085223", tarikhLahir: "28/03/1975", kaum: "India", umur: "51", noAhli: "", cawangan: "Taman Indah", bahagian: "Hulu Langat", noTel: "0193344556", alamat: "No 7, Jalan Indah 2", sokongan: "", kategoriAhli: "-", kehadiran: 0, saluran: "1", tarikhRekod: TODAY }
+      ];
+
+      var appState = {
+        voters: [],
+        title: { main: DEFAULT_TITLE.main, sub: DEFAULT_TITLE.sub },
+        session: null,
+        activeTab: "dashboard",
+        lastSaved: new Date().toLocaleString("ms-MY")
+      };
+
+      var authStore = JSON.parse(JSON.stringify(DEFAULT_AUTH));
+
+      function normalizeSupport(raw) {
+        var s = String(raw == null ? "" : raw).trim().toUpperCase();
+        return (s === "BN" || s === "PH" || s === "PN") ? s : "";
+      }
+
+      function normalizeNoKp(raw) {
+        var s = String(raw == null ? "" : raw).trim();
+        return /^\d{8,11}$/.test(s) ? s.padStart(12, "0") : s;
+      }
+
+      function normalizeVoter(v, idx) {
+        var sayap = String(v.kategoriAhli == null ? "-" : v.kategoriAhli).trim().toUpperCase();
+        if (["G", "W", "Y", "P", "-"].indexOf(sayap) === -1) sayap = "-";
+        return {
+          id: v.id || ("v_" + Date.now() + "_" + (idx || 0)),
+          noSiri: String(v.noSiri == null ? "" : v.noSiri).trim(),
+          nama: String(v.nama == null ? "" : v.nama).trim(),
+          noKp: normalizeNoKp(v.noKp),
+          tarikhLahir: String(v.tarikhLahir == null ? "" : v.tarikhLahir).trim(),
+          kaum: String(v.kaum == null ? "Melayu" : v.kaum).trim() || "Melayu",
+          umur: String(v.umur == null ? "" : v.umur).trim(),
+          noAhli: String(v.noAhli == null ? "" : v.noAhli).trim(),
+          cawangan: String(v.cawangan == null ? "" : v.cawangan).trim(),
+          bahagian: String(v.bahagian == null ? "" : v.bahagian).trim(),
+          noTel: String(v.noTel == null ? "" : v.noTel).trim(),
+          alamat: String(v.alamat == null ? "" : v.alamat).trim(),
+          sokongan: normalizeSupport(v.sokongan),
+          kategoriAhli: sayap,
+          kehadiran: Number(v.kehadiran) === 1 ? 1 : 0,
+          saluran: String(v.saluran == null ? "" : v.saluran).trim(),
+          tarikhRekod: String(v.tarikhRekod || TODAY)
+        };
+      }
+
+      function saveVoters() {
+        appState.lastSaved = new Date().toLocaleString("ms-MY");
+        safeSet(DB_KEY, JSON.stringify(appState.voters));
+      }
+
+      function saveAuthStore() {
+        safeSet(AUTH_KEY, JSON.stringify(authStore));
+      }
+
+      function loadState() {
+        try {
+          var rawA = safeGet(AUTH_KEY);
+          if (rawA) {
+            var pa = JSON.parse(rawA);
+            if (pa && Array.isArray(pa.accounts) && pa.accounts.length >= 2) {
+              authStore = pa;
+              if (!authStore.recoveryCode) authStore.recoveryCode = DEFAULT_AUTH.recoveryCode;
+            }
+          }
+        } catch (e) {}
+
+        var rawV = safeGet(DB_KEY);
+        if (rawV !== null) {
+          try {
+            var parsed = JSON.parse(rawV);
+            appState.voters = Array.isArray(parsed) ? parsed.map(normalizeVoter) : SAMPLE_DATA.map(normalizeVoter);
+          } catch (e) {
+            appState.voters = SAMPLE_DATA.map(normalizeVoter);
+          }
+        } else {
+          appState.voters = SAMPLE_DATA.map(normalizeVoter);
+          saveVoters();
+        }
+
+        try {
+          var rawT = safeGet(TITLE_KEY);
+          if (rawT) {
+            var pt = JSON.parse(rawT);
+            if (pt && pt.main) appState.title = pt;
+          }
+        } catch (e) {}
+
+        try {
+          var rawS = safeGet(SESSION_KEY);
+          if (rawS) appState.session = JSON.parse(rawS);
+        } catch (e) {}
+      }
+
+      function esc(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function showToast(msg) {
+        var box = document.getElementById("toastBox");
+        if (!box) return;
+        var el = document.createElement("div");
+        el.className = "toast";
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 3000);
+      }
+
+      function isMember(v) {
+        var na = String(v.noAhli || "").trim();
+        return na !== "" && na !== "-" && na.toUpperCase() !== "TIADA" && na.toUpperCase() !== "BUKAN AHLI";
+      }
+
+      function isAdmin() {
+        return !!(appState.session && appState.session.role === "Admin");
+      }
+
+      function isReadOnly() {
+        return !!(appState.session && appState.session.role === "ReadOnly");
+      }
+
+      function canEditAttendance() {
+        return !!(appState.session && (appState.session.role === "Admin" || appState.session.role === "Petugas"));
+      }
+
+      function applyTitles() {
+        document.title = appState.title.main;
+        document.getElementById("loginTitleDisplay").textContent = appState.title.main;
+        document.getElementById("loginSubDisplay").textContent = appState.title.sub;
+        document.getElementById("headerMainTitle").textContent = appState.title.main;
+        document.getElementById("headerSubTitle").textContent = appState.title.sub;
+      }
+
+      function switchTab(tabName) {
+        appState.activeTab = tabName;
+        var btns = document.querySelectorAll(".tab-btn");
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].classList.toggle("active", btns[i].getAttribute("data-tab") === tabName);
+        }
+        var panes = document.querySelectorAll(".tab-pane");
+        for (var j = 0; j < panes.length; j++) {
+          panes[j].classList.toggle("hidden", panes[j].id !== "tab-" + tabName);
+        }
+        if (tabName === "reports") renderReports();
+        if (tabName === "voters") renderVotersTable();
+        if (tabName === "dashboard") renderDashboard();
+      }
+
+      function updateAuthScreen() {
+        var loginScreen = document.getElementById("loginScreen");
+        var appShell = document.getElementById("appShell");
+
+        if (!appState.session) {
+          loginScreen.classList.remove("hidden");
+          appShell.classList.add("hidden");
+          return;
+        }
+
+        loginScreen.classList.add("hidden");
+        appShell.classList.remove("hidden");
+
+        document.getElementById("userNameText").textContent = appState.session.name;
+        document.getElementById("userAvatar").textContent = appState.session.name.charAt(0).toUpperCase();
+        var rb = document.getElementById("userRoleBadge");
+        rb.textContent = isReadOnly() ? "BACAAN SAHAJA" : appState.session.role.toUpperCase();
+        rb.className = "badge " + (isAdmin() ? "b-ahli" : isReadOnly() ? "b-none" : "b-bn");
+
+        var admin = isAdmin();
+        var ro = isReadOnly();
+        document.getElementById("btnOpenTitleModal").classList.toggle("hidden", !admin);
+        document.getElementById("btnOpenChangePw").classList.toggle("hidden", ro);
+        document.getElementById("btnQuickAddFromDash").disabled = !admin;
+        document.getElementById("btnAddVoter").disabled = !admin;
+        document.getElementById("btnImportCsv").disabled = !admin;
+        document.getElementById("btnRestoreJson").disabled = !admin;
+        document.getElementById("btnResetSample").disabled = !admin;
+        document.getElementById("btnClearAllCrud").disabled = !admin;
+        document.getElementById("btnClearAllSystem").disabled = !admin;
+
+        var sysTabBtn = document.querySelector('.tab-btn[data-tab="system"]');
+        if (sysTabBtn) sysTabBtn.classList.toggle("hidden", ro);
+        if (ro && appState.activeTab === "system") switchTab("dashboard");
+
+        renderAll();
+      }
+
+      function handleLoginSubmit(e) {
+        if (e && e.preventDefault) e.preventDefault();
+        var u = (document.getElementById("inputUser").value || "").trim().toLowerCase();
+        var p = (document.getElementById("inputPass").value || "").trim();
+        var errBox = document.getElementById("loginErr");
+
+        var found = authStore.accounts.find(function (a) {
+          return a.user === u && a.pass === p;
+        });
+
+        if (!found) {
+          errBox.textContent = "ID Pengguna atau Kata Laluan tidak sah.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        errBox.classList.add("hidden");
+        document.getElementById("inputPass").value = "";
+        appState.session = { user: found.user, name: found.name, role: found.role };
+        safeSet(SESSION_KEY, JSON.stringify(appState.session));
+        showToast("Berjaya log masuk sebagai " + found.name + " (" + found.role + ")");
+        updateAuthScreen();
+      }
+
+      function enterReadOnlyMode() {
+        document.getElementById("loginErr").classList.add("hidden");
+        appState.session = { user: "ahli", name: "Paparan Ahli", role: "ReadOnly" };
+        safeSet(SESSION_KEY, JSON.stringify(appState.session));
+        showToast("Mod Bacaan Sahaja diaktifkan.");
+        updateAuthScreen();
+      }
+
+      function getStats() {
+        var list = appState.voters;
+        var total = list.length;
+        var hadir = 0;
+        var ahli = 0;
+        var branches = {};
+        var divisions = {};
+        var sayap = { G: 0, W: 0, Y: 0, P: 0 };
+        var partyHadir = { BN: 0, PH: 0, PN: 0 };
+
+        for (var i = 0; i < list.length; i++) {
+          var v = list[i];
+          var isH = Number(v.kehadiran) === 1;
+          if (isH) hadir++;
+
+          if (isMember(v)) {
+            ahli++;
+            var sCode = String(v.kategoriAhli || "").toUpperCase();
+            if (sayap.hasOwnProperty(sCode)) sayap[sCode]++;
+          }
+
+          if (v.cawangan) branches[v.cawangan] = true;
+          if (v.bahagian) divisions[v.bahagian] = true;
+
+          var pCode = normalizeSupport(v.sokongan);
+          if (isH && (pCode === "BN" || pCode === "PH" || pCode === "PN")) {
+            partyHadir[pCode]++;
+          }
+        }
+
+        var pct = function (n) { return total > 0 ? ((n / total) * 100).toFixed(1) : "0.0"; };
+        var hadirPctOfPresent = function (n) { return hadir > 0 ? ((n / hadir) * 100).toFixed(1) : "0.0"; };
+
+        return {
+          total: total,
+          hadir: hadir,
+          tidak: total - hadir,
+          hadirPct: pct(hadir),
+          tidakPct: pct(total - hadir),
+          ahli: ahli,
+          bukan: total - ahli,
+          ahliPct: pct(ahli),
+          bukanPct: pct(total - ahli),
+          branchCount: Object.keys(branches).length,
+          divCount: Object.keys(divisions).length,
+          sayap: sayap,
+          partyHadir: partyHadir,
+          pct: pct,
+          hadirPctOfPresent: hadirPctOfPresent
+        };
+      }
+
+      function renderVisualBar(containerId, items) {
+        var box = document.getElementById(containerId);
+        if (!box) return;
+        box.innerHTML = items.map(function (it) {
+          var w = Math.max(0, Math.min(100, Number(it.percent) || 0));
+          return (
+            '<div class="vbar-row">' +
+              '<div class="vbar-meta">' +
+                '<span>' + esc(it.label) + '</span>' +
+                '<span style="color:' + it.color + ';">' + esc(it.rightText) + '</span>' +
+              '</div>' +
+              '<div class="vbar-track">' +
+                '<div class="vbar-seg" style="width:' + w + '%;background:' + it.color + ';"></div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function renderDashboard() {
+        var s = getStats();
+        document.getElementById("badgeHadir").textContent = s.hadir;
+        document.getElementById("badgeTotal").textContent = s.total;
+        document.getElementById("kpiTotal").textContent = s.total;
+        document.getElementById("kpiHadir").textContent = s.hadir;
+        document.getElementById("kpiHadirPct").textContent = s.hadirPct + "%";
+        document.getElementById("kpiTidak").textContent = s.tidak;
+        document.getElementById("kpiTidakPct").textContent = s.tidakPct + "%";
+        document.getElementById("kpiCawBah").textContent = s.branchCount + " / " + s.divCount;
+        document.getElementById("kpiAhli").textContent = s.ahli;
+        document.getElementById("kpiAhliPct").textContent = s.ahliPct + "%";
+        document.getElementById("sayapSummaryText").textContent =
+          "G: " + s.sayap.G + " | W: " + s.sayap.W + " | Y: " + s.sayap.Y + " | P: " + s.sayap.P;
+        document.getElementById("kpiBukan").textContent = s.bukan;
+        document.getElementById("kpiBukanPct").textContent = s.bukanPct + "%";
+
+        ["BN", "PH", "PN"].forEach(function (p) {
+          var count = s.partyHadir[p];
+          var pPct = s.hadirPctOfPresent(count);
+          document.getElementById("val" + p).textContent = count;
+          document.getElementById("pct" + p).textContent = pPct + "%";
+          document.getElementById("bar" + p).style.width = pPct + "%";
+        });
+
+        renderVisualBar("dashSupportVisual", [
+          { label: "Barisan Nasional (BN) — Hadir", percent: s.hadirPctOfPresent(s.partyHadir.BN), rightText: s.partyHadir.BN + " (" + s.hadirPctOfPresent(s.partyHadir.BN) + "%)", color: "#0ea5e9" },
+          { label: "Pakatan Harapan (PH) — Hadir", percent: s.hadirPctOfPresent(s.partyHadir.PH), rightText: s.partyHadir.PH + " (" + s.hadirPctOfPresent(s.partyHadir.PH) + "%)", color: "#ec4899" },
+          { label: "Perikatan Nasional (PN) — Hadir", percent: s.hadirPctOfPresent(s.partyHadir.PN), rightText: s.partyHadir.PN + " (" + s.hadirPctOfPresent(s.partyHadir.PN) + "%)", color: "#10b981" }
+        ]);
+
+        renderVisualBar("dashSayapVisual", [
+          { label: "G - Cawangan", percent: s.pct(s.sayap.G), rightText: s.sayap.G + " ahli", color: "#22d3ee" },
+          { label: "W - Wanita", percent: s.pct(s.sayap.W), rightText: s.sayap.W + " ahli", color: "#f472b6" },
+          { label: "Y - Pemuda", percent: s.pct(s.sayap.Y), rightText: s.sayap.Y + " ahli", color: "#60a5fa" },
+          { label: "P - Puteri", percent: s.pct(s.sayap.P), rightText: s.sayap.P + " ahli", color: "#a78bfa" },
+          { label: "Bukan Ahli", percent: s.bukanPct, rightText: s.bukan + " pengundi", color: "#94a3b8" }
+        ]);
+
+        var mapKaum = function (raw) {
+          var val = String(raw || "").trim().toUpperCase();
+          if (val === "M" || val === "MELAYU") return "Melayu";
+          if (val === "C" || val === "CINA") return "Cina";
+          if (val === "I" || val === "INDIA") return "India";
+          return "Lain-lain";
+        };
+
+        var renderSaluran = function (numStr, bodyId, badgeId, supportId) {
+          var subList = appState.voters.filter(function (v) {
+            return String(v.saluran || "").trim().toUpperCase().replace(/^SALURAN\s*/i, "").trim() === numStr;
+          });
+          var totSal = subList.length;
+          var hadRows = subList.filter(function (v) { return Number(v.kehadiran) === 1; });
+          var hadSal = hadRows.length;
+          var tdkSal = totSal - hadSal;
+
+          document.getElementById(badgeId).textContent = "Jumlah: " + totSal + " | Hadir: " + hadSal + " | Tidak: " + tdkSal;
+          var bn = hadRows.filter(function (v) { return normalizeSupport(v.sokongan) === "BN"; }).length;
+          var ph = hadRows.filter(function (v) { return normalizeSupport(v.sokongan) === "PH"; }).length;
+          var pn = hadRows.filter(function (v) { return normalizeSupport(v.sokongan) === "PN"; }).length;
+          document.getElementById(supportId).innerHTML =
+            '<span style="color:var(--text-muted);">Sokongan (Hadir):</span>' +
+            '<span class="badge b-bn">BN: ' + bn + '</span>' +
+            '<span class="badge b-ph">PH: ' + ph + '</span>' +
+            '<span class="badge b-pn">PN: ' + pn + '</span>';
+
+          var html = ["Melayu", "Cina", "India", "Lain-lain"].map(function (k) {
+            var kRows = subList.filter(function (v) { return mapKaum(v.kaum) === k; });
+            var kHadir = kRows.filter(function (v) { return Number(v.kehadiran) === 1; }).length;
+            var kTidak = kRows.length - kHadir;
+            var kPct = kRows.length > 0 ? ((kHadir / kRows.length) * 100).toFixed(1) : "0.0";
+            return "<tr><td><strong>" + esc(k) + "</strong></td><td>" + kRows.length + "</td><td style='color:#6ee7b7;font-weight:700;'>" + kHadir + "</td><td style='color:#fda4af;font-weight:700;'>" + kTidak + "</td><td style='color:var(--cyan-bright);font-weight:700;'>" + kPct + "%</td></tr>";
+          }).join("");
+
+          var totPct = totSal > 0 ? ((hadSal / totSal) * 100).toFixed(1) : "0.0";
+          html += "<tr style='background:rgba(34,211,238,0.08);font-weight:800;'><td>JUMLAH SALURAN " + esc(numStr) + "</td><td>" + totSal + "</td><td style='color:#6ee7b7;'>" + hadSal + "</td><td style='color:#fda4af;'>" + tdkSal + "</td><td style='color:var(--cyan-bright);'>" + totPct + "%</td></tr>";
+          document.getElementById(bodyId).innerHTML = html;
+        };
+
+        renderSaluran("1", "dashSaluran1Body", "dashSaluran1Badge", "dashSaluran1Support");
+        renderSaluran("2", "dashSaluran2Body", "dashSaluran2Badge", "dashSaluran2Support");
+      }
+
+      function populateDropdownOptions() {
+        var caws = {};
+        var bahs = {};
+        appState.voters.forEach(function (v) {
+          if (v.cawangan) caws[v.cawangan] = true;
+          if (v.bahagian) bahs[v.bahagian] = true;
+        });
+        var cawList = Object.keys(caws).sort();
+        var bahList = Object.keys(bahs).sort();
+
+        ["filterCawangan", "repCawangan"].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          var cur = el.value;
+          el.innerHTML = '<option value="">Semua Cawangan</option>' +
+            cawList.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join("");
+          el.value = cur;
+        });
+
+        ["filterBahagian", "repBahagian"].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          var cur = el.value;
+          el.innerHTML = '<option value="">Semua Bahagian</option>' +
+            bahList.map(function (b) { return '<option value="' + esc(b) + '">' + esc(b) + '</option>'; }).join("");
+          el.value = cur;
+        });
+      }
+
+      function getFilteredVoters() {
+        var q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+        var fCaw = document.getElementById("filterCawangan").value;
+        var fBah = document.getElementById("filterBahagian").value;
+        var fPar = document.getElementById("filterParti").value;
+        var fSay = document.getElementById("filterSayap").value;
+        var fSta = document.getElementById("filterStatus").value;
+
+        return appState.voters.filter(function (v) {
+          if (fCaw && v.cawangan !== fCaw) return false;
+          if (fBah && v.bahagian !== fBah) return false;
+          if (fPar === "NONE" && normalizeSupport(v.sokongan) !== "") return false;
+          else if (fPar && fPar !== "NONE" && normalizeSupport(v.sokongan) !== fPar) return false;
+          if (fSay && v.kategoriAhli !== fSay) return false;
+          if (fSta !== "" && String(v.kehadiran) !== fSta) return false;
+          if (q) {
+            var hay = [v.noSiri, v.nama, v.noKp, v.noAhli, v.cawangan, v.bahagian, v.noTel, v.alamat, v.kaum, v.sokongan, v.saluran].join(" ").toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderVotersTable() {
+        var rows = getFilteredVoters();
+        var tbody = document.getElementById("votersTableBody");
+        document.getElementById("tableCountInfo").textContent = "Memaparkan " + rows.length + " daripada " + appState.voters.length + " rekod";
+
+        if (rows.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="16" style="text-align:center;padding:24px;color:var(--text-muted);">Tiada rekod ditemui.</td></tr>';
+          return;
+        }
+
+        var admin = isAdmin();
+        var canAtt = canEditAttendance();
+
+        tbody.innerHTML = rows.map(function (v) {
+          var sup = normalizeSupport(v.sokongan);
+          var supBadge = sup ? '<span class="badge b-' + sup.toLowerCase() + '">' + sup + '</span>' : '<span class="badge b-none">-</span>';
+          var katBadge = isMember(v) ? '<span class="badge b-ahli">' + esc(v.kategoriAhli || "-") + '</span>' : '<span class="badge b-bukan">-</span>';
+          var attBtn = canAtt
+            ? (Number(v.kehadiran) === 1
+                ? '<button type="button" class="att-toggle att-1" data-toggle-id="' + esc(v.id) + '">1 • Hadir</button>'
+                : '<button type="button" class="att-toggle att-0" data-toggle-id="' + esc(v.id) + '">0 • Tidak Hadir</button>')
+            : (Number(v.kehadiran) === 1 ? '<span class="badge att-1">1 • Hadir</span>' : '<span class="badge att-0">0 • Tidak Hadir</span>');
+
+          var actionBtns = admin
+            ? '<button type="button" class="btn btn-secondary btn-sm" data-edit-id="' + esc(v.id) + '">Edit</button> <button type="button" class="btn btn-danger btn-sm" data-del-id="' + esc(v.id) + '">Padam</button>'
+            : '<span style="font-size:0.74rem;color:var(--text-dim);">Bacaan Sahaja</span>';
+
+          return (
+            "<tr>" +
+              "<td><strong>" + esc(v.noSiri) + "</strong></td>" +
+              "<td><strong style='color:#fff;'>" + esc(v.nama) + "</strong></td>" +
+              "<td>" + esc(v.noKp) + "</td>" +
+              "<td>" + esc(v.tarikhLahir || "-") + "</td>" +
+              "<td>" + esc(v.kaum) + "</td>" +
+              "<td>" + esc(v.umur || "-") + "</td>" +
+              "<td>" + (v.noAhli ? "<span style='color:var(--cyan-bright);font-weight:700;'>" + esc(v.noAhli) + "</span>" : "-") + "</td>" +
+              "<td>" + esc(v.cawangan) + "</td>" +
+              "<td>" + esc(v.bahagian) + "</td>" +
+              "<td>" + esc(v.noTel || "-") + "</td>" +
+              "<td style='max-width:220px;'>" + esc(v.alamat || "-") + "</td>" +
+              "<td>" + supBadge + "</td>" +
+              "<td>" + katBadge + "</td>" +
+              "<td>" + attBtn + "</td>" +
+              "<td>" + (v.saluran ? "<span class='badge b-ahli'>" + esc(v.saluran) + "</span>" : "-") + "</td>" +
+              "<td class='no-print' style='white-space:nowrap;'>" + actionBtns + "</td>" +
+            "</tr>"
+          );
+        }).join("");
+      }
+
+      function printFilteredNameList() {
+        var rows = getFilteredVoters();
+        var hadirCount = rows.filter(function (v) { return Number(v.kehadiran) === 1; }).length;
+        var tidakCount = rows.length - hadirCount;
+
+        var parts = [];
+        var q = (document.getElementById("searchInput").value || "").trim();
+        var fCaw = document.getElementById("filterCawangan").value;
+        var fBah = document.getElementById("filterBahagian").value;
+        var fPar = document.getElementById("filterParti").value;
+        var fSay = document.getElementById("filterSayap").value;
+        var fSta = document.getElementById("filterStatus").value;
+
+        if (fCaw) parts.push("Cawangan: " + fCaw);
+        if (fBah) parts.push("Bahagian: " + fBah);
+        if (fSta === "1") parts.push("Kehadiran: Hadir (1)");
+        else if (fSta === "0") parts.push("Kehadiran: Tidak Hadir (0)");
+        if (fSay) parts.push("Kategori Ahli: " + fSay);
+        if (fPar === "NONE") parts.push("Sokongan: Tiada");
+        else if (fPar) parts.push("Sokongan: " + fPar);
+        if (q) parts.push('Carian: "' + q + '"');
+
+        document.getElementById("whiteSheetTitle").textContent = "SENARAI NAMA PENGUNDI — " + (appState.title.main || "2026");
+        document.getElementById("whiteSheetMeta").textContent =
+          "Tapisan: " + (parts.length ? parts.join(" | ") : "Semua Rekod") +
+          " | Jumlah: " + rows.length +
+          " | Hadir: " + hadirCount +
+          " | Tidak Hadir: " + tidakCount +
+          " | Dicetak: " + new Date().toLocaleString("ms-MY");
+
+        document.getElementById("whiteSheetTableBody").innerHTML = rows.length
+          ? rows.map(function (v) {
+              var isH = Number(v.kehadiran) === 1;
+              return (
+                "<tr>" +
+                  "<td>" + esc(v.noSiri) + "</td>" +
+                  "<td><strong>" + esc(v.nama) + "</strong></td>" +
+                  "<td>" + esc(v.noKp) + "</td>" +
+                  "<td>" + esc(v.noAhli || "-") + "</td>" +
+                  "<td>" + esc(v.cawangan) + "</td>" +
+                  "<td>" + esc(v.bahagian) + "</td>" +
+                  "<td>" + esc(v.noTel || "-") + "</td>" +
+                  "<td>" + esc(isMember(v) ? (v.kategoriAhli || "-") : "-") + "</td>" +
+                  "<td>" + (isH ? "Hadir (1)" : "Tidak Hadir (0)") + "</td>" +
+                  "<td>" + esc(v.saluran || "-") + "</td>" +
+                "</tr>"
+              );
+            }).join("")
+          : '<tr><td colspan="10" style="text-align:center;padding:12px;">Tiada rekod untuk dicetak.</td></tr>';
+
+        document.getElementById("whitePrintSheetModal").classList.remove("hidden");
+      }
+
+      function executeWhiteSheetPrint() {
+        document.body.classList.add("print-name-list");
+        try { window.print(); } catch (e) {}
+        setTimeout(function () { document.body.classList.remove("print-name-list"); }, 500);
+      }
+
+      function closeWhiteSheetModal() {
+        document.getElementById("whitePrintSheetModal").classList.add("hidden");
+        document.body.classList.remove("print-name-list");
+      }
+
+      function getReportRows() {
+        var dim = document.getElementById("repDimension").value;
+        var fCaw = document.getElementById("repCawangan").value;
+        var fBah = document.getElementById("repBahagian").value;
+        var fKeh = document.getElementById("repKehadiran").value;
+
+        var subset = appState.voters.filter(function (v) {
+          if (fCaw && v.cawangan !== fCaw) return false;
+          if (fBah && v.bahagian !== fBah) return false;
+          if (fKeh !== "" && String(v.kehadiran) !== fKeh) return false;
+          return true;
+        });
+
+        var groups = {};
+        subset.forEach(function (v) {
+          var key = "Tiada Maklumat";
+          if (dim === "cawangan") key = v.cawangan || "Tiada Cawangan";
+          else if (dim === "bahagian") key = v.bahagian || "Tiada Bahagian";
+          else if (dim === "sokongan") key = normalizeSupport(v.sokongan) || "Tiada Sokongan";
+          else if (dim === "kategoriAhli") key = v.kategoriAhli || "-";
+          else if (dim === "kaum") key = v.kaum || "Lain-lain";
+          else if (dim === "saluran") key = v.saluran ? ("Saluran " + v.saluran) : "Tiada Saluran";
+
+          if (!groups[key]) groups[key] = { label: key, total: 0, hadir: 0, tidak: 0, ahli: 0, bukan: 0, bn: 0, ph: 0, pn: 0 };
+          var g = groups[key];
+          var isH = Number(v.kehadiran) === 1;
+          g.total++;
+          if (isH) g.hadir++; else g.tidak++;
+          if (isMember(v)) g.ahli++; else g.bukan++;
+          var sup = normalizeSupport(v.sokongan);
+          if (isH && sup === "BN") g.bn++;
+          if (isH && sup === "PH") g.ph++;
+          if (isH && sup === "PN") g.pn++;
+        });
+
+        var rows = Object.keys(groups).map(function (k) { return groups[k]; }).sort(function (a, b) { return b.total - a.total; });
+        return { subset: subset, rows: rows };
+      }
+
+      function renderReports() {
+        var dimSelect = document.getElementById("repDimension");
+        document.getElementById("repDimHeader").textContent = dimSelect.options[dimSelect.selectedIndex].text.replace("Mengikut ", "");
+        var data = getReportRows();
+        var sub = data.subset;
+        var rows = data.rows;
+        var totHadir = sub.filter(function (v) { return Number(v.kehadiran) === 1; }).length;
+        var totTidak = sub.length - totHadir;
+        var pctHadir = sub.length > 0 ? ((totHadir / sub.length) * 100).toFixed(1) : "0.0";
+
+        document.getElementById("repSummaryStrip").innerHTML =
+          '<div class="strip-item">Rekod Ditapis: <span style="color:var(--cyan-bright);">' + sub.length + '</span></div>' +
+          '<div class="strip-item">Hadir: <span style="color:#6ee7b7;">' + totHadir + ' (' + pctHadir + '%)</span></div>' +
+          '<div class="strip-item">Tidak Hadir: <span style="color:#fda4af;">' + totTidak + '</span></div>';
+
+        document.getElementById("repTableBody").innerHTML = rows.length
+          ? rows.map(function (r) {
+              var p = r.total > 0 ? ((r.hadir / r.total) * 100).toFixed(1) : "0.0";
+              return (
+                "<tr>" +
+                  "<td><strong style='color:#fff;'>" + esc(r.label) + "</strong></td>" +
+                  "<td><strong>" + r.total + "</strong></td>" +
+                  "<td style='color:#6ee7b7;font-weight:700;'>" + r.hadir + "</td>" +
+                  "<td style='color:#fda4af;font-weight:700;'>" + r.tidak + "</td>" +
+                  "<td><span class='badge b-ahli'>" + p + "%</span></td>" +
+                  "<td>" + r.ahli + "</td>" +
+                  "<td>" + r.bukan + "</td>" +
+                  "<td style='color:#38bdf8;font-weight:700;'>" + r.bn + "</td>" +
+                  "<td style='color:#f472b6;font-weight:700;'>" + r.ph + "</td>" +
+                  "<td style='color:#34d399;font-weight:700;'>" + r.pn + "</td>" +
+                "</tr>"
+              );
+            }).join("")
+          : '<tr><td colspan="10" style="text-align:center;padding:22px;color:var(--text-muted);">Tiada data untuk laporan ini.</td></tr>';
+      }
+
+      var CSV_HEADERS_15 = ["No Siri", "Nama", "No KP", "Tarikh Lahir", "Kaum", "Umur", "No Ahli", "Cawangan", "Bahagian", "No Tel", "Alamat", "Sokongan", "Kategori Ahli", "Kehadiran", "Saluran"];
+
+      function csvEscape(val) {
+        var s = String(val == null ? "" : val);
+        return (s.indexOf('"') !== -1 || s.indexOf(",") !== -1 || s.indexOf("\n") !== -1) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      }
+
+      function exportCsv15(list, prefix) {
+        var lines = [CSV_HEADERS_15.map(csvEscape).join(",")];
+        list.forEach(function (v) {
+          lines.push([
+            v.noSiri, v.nama, v.noKp, v.tarikhLahir, v.kaum, v.umur, v.noAhli,
+            v.cawangan, v.bahagian, v.noTel, v.alamat, normalizeSupport(v.sokongan),
+            v.kategoriAhli || "-", Number(v.kehadiran) === 1 ? "1" : "0", v.saluran || ""
+          ].map(csvEscape).join(","));
+        });
+        var blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = prefix + "_" + TODAY + ".csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Fail CSV 15 lajur berjaya dieksport.");
+      }
+
+      function splitCsvRow(line) {
+        var out = [], cur = "", inQ = false;
+        for (var i = 0; i < line.length; i++) {
+          var ch = line.charAt(i);
+          if (ch === '"') {
+            if (inQ && line.charAt(i + 1) === '"') { cur += '"'; i++; } else inQ = !inQ;
+          } else if (ch === "," && !inQ) {
+            out.push(cur); cur = "";
+          } else cur += ch;
+        }
+        out.push(cur);
+        return out;
+      }
+
+      function importCsv15(text) {
+        var lines = String(text || "").replace(/^\uFEFF/, "").split(/\r?\n/).filter(function (l) { return l.trim() !== ""; });
+        if (lines.length < 2) { showToast("Fail CSV kosong atau tiada data."); return; }
+        var imported = [];
+        for (var i = 1; i < lines.length; i++) {
+          var c = splitCsvRow(lines[i]);
+          if (c.length < 2) continue;
+          var rk = String(c[4] || "").trim().toUpperCase();
+          var mk = rk === "M" ? "Melayu" : rk === "C" ? "Cina" : rk === "I" ? "India" : rk === "L" ? "Lain-lain" : (String(c[4] || "").trim() || "Melayu");
+          var kehRaw = String(c[13] || "").trim().toUpperCase();
+          imported.push(normalizeVoter({
+            id: "csv_" + Date.now() + "_" + i,
+            noSiri: c[0] || String(i), nama: c[1] || "", noKp: c[2] || "", tarikhLahir: c[3] || "",
+            kaum: mk, umur: c[5] || "", noAhli: c[6] || "", cawangan: c[7] || "", bahagian: c[8] || "",
+            noTel: c[9] || "", alamat: c[10] || "", sokongan: normalizeSupport(c[11]),
+            kategoriAhli: c[12] || "-", kehadiran: (kehRaw === "1" || kehRaw === "HADIR" || kehRaw === "YA") ? 1 : 0,
+            saluran: c[14] || "", tarikhRekod: TODAY
+          }, i));
+        }
+        if (!imported.length) { showToast("Tiada rekod sah ditemui."); return; }
+        appState.voters = imported;
+        saveVoters();
+        renderAll();
+        showToast("Berjaya mengimport " + imported.length + " rekod CSV.");
+      }
+
+      function openVoterModal(voterId) {
+        if (!isAdmin()) { showToast("Hanya Admin dibenarkan mengubah rekod."); return; }
+        var form = document.getElementById("voterForm");
+        form.reset();
+        if (voterId) {
+          var v = appState.voters.find(function (item) { return item.id === voterId; });
+          if (!v) return;
+          document.getElementById("voterModalTitle").textContent = "Sunting Rekod Pengundi";
+          document.getElementById("editVoterId").value = v.id;
+          document.getElementById("fNoSiri").value = v.noSiri;
+          document.getElementById("fNama").value = v.nama;
+          document.getElementById("fNoKp").value = v.noKp;
+          document.getElementById("fTarikhLahir").value = v.tarikhLahir;
+          document.getElementById("fKaum").value = v.kaum || "Melayu";
+          document.getElementById("fUmur").value = v.umur;
+          document.getElementById("fNoAhli").value = v.noAhli;
+          document.getElementById("fCawangan").value = v.cawangan;
+          document.getElementById("fBahagian").value = v.bahagian;
+          document.getElementById("fNoTel").value = v.noTel;
+          document.getElementById("fAlamat").value = v.alamat;
+          document.getElementById("fSokongan").value = normalizeSupport(v.sokongan);
+          document.getElementById("fKategoriAhli").value = v.kategoriAhli || "-";
+          document.getElementById("fKehadiran").value = String(Number(v.kehadiran) === 1 ? 1 : 0);
+          document.getElementById("fSaluran").value = v.saluran || "";
+        } else {
+          document.getElementById("voterModalTitle").textContent = "Tambah Rekod Pengundi Baharu";
+          document.getElementById("editVoterId").value = "";
+          document.getElementById("fNoSiri").value = String(appState.voters.length + 1);
+          document.getElementById("fKehadiran").value = "0";
+          document.getElementById("fKategoriAhli").value = "-";
+        }
+        document.getElementById("voterModal").classList.remove("hidden");
+      }
+
+      function handleVoterSave(e) {
+        e.preventDefault();
+        if (!isAdmin()) return;
+        var id = document.getElementById("editVoterId").value;
+        var payload = normalizeVoter({
+          id: id || ("v_" + Date.now()),
+          noSiri: document.getElementById("fNoSiri").value,
+          nama: document.getElementById("fNama").value,
+          noKp: document.getElementById("fNoKp").value,
+          tarikhLahir: document.getElementById("fTarikhLahir").value,
+          kaum: document.getElementById("fKaum").value,
+          umur: document.getElementById("fUmur").value,
+          noAhli: document.getElementById("fNoAhli").value,
+          cawangan: document.getElementById("fCawangan").value,
+          bahagian: document.getElementById("fBahagian").value,
+          noTel: document.getElementById("fNoTel").value,
+          alamat: document.getElementById("fAlamat").value,
+          sokongan: document.getElementById("fSokongan").value,
+          kategoriAhli: document.getElementById("fKategoriAhli").value,
+          kehadiran: Number(document.getElementById("fKehadiran").value),
+          saluran: document.getElementById("fSaluran").value,
+          tarikhRekod: TODAY
+        }, appState.voters.length + 1);
+
+        if (id) {
+          appState.voters = appState.voters.map(function (item) { return item.id === id ? payload : item; });
+          showToast("Rekod pengundi berjaya dikemas kini.");
+        } else {
+          appState.voters.unshift(payload);
+          showToast("Rekod pengundi baharu berjaya ditambah.");
+        }
+        saveVoters();
+        document.getElementById("voterModal").classList.add("hidden");
+        renderAll();
+      }
+
+      function renderStorageInfo() {
+        document.getElementById("storageStatusText").innerHTML =
+          "Jumlah rekod aktif: <strong style='color:var(--cyan-bright);'>" + appState.voters.length + " rekod</strong>. " +
+          "Simpanan terakhir: <strong style='color:#fff;'>" + esc(appState.lastSaved) + "</strong>.";
+      }
+
+      function renderAll() {
+        applyTitles();
+        populateDropdownOptions();
+        renderDashboard();
+        renderVotersTable();
+        renderReports();
+        renderStorageInfo();
+      }
+
+      function bindEvents() {
+        document.getElementById("loginForm").addEventListener("submit", handleLoginSubmit);
+        document.getElementById("btnSubmitLogin").addEventListener("click", handleLoginSubmit);
+        document.getElementById("btnEnterReadOnly").addEventListener("click", enterReadOnlyMode);
+
+        document.getElementById("btnLogout").addEventListener("click", function () {
+          appState.session = null;
+          safeRemove(SESSION_KEY);
+          updateAuthScreen();
+          showToast("Anda telah log keluar.");
+        });
+
+        document.querySelectorAll(".tab-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () { switchTab(this.getAttribute("data-tab")); });
+        });
+
+        document.getElementById("btnOpenTitleModal").addEventListener("click", function () {
+          document.getElementById("inpSysMain").value = appState.title.main;
+          document.getElementById("inpSysSub").value = appState.title.sub;
+          document.getElementById("titleModal").classList.remove("hidden");
+        });
+        document.getElementById("btnCloseTitleModal").addEventListener("click", function () { document.getElementById("titleModal").classList.add("hidden"); });
+        document.getElementById("btnResetTitle").addEventListener("click", function () {
+          appState.title = { main: DEFAULT_TITLE.main, sub: DEFAULT_TITLE.sub };
+          safeSet(TITLE_KEY, JSON.stringify(appState.title));
+          applyTitles();
+          document.getElementById("titleModal").classList.add("hidden");
+          showToast("Tajuk sistem dikembalikan ke lalai.");
+        });
+        document.getElementById("titleForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var m = document.getElementById("inpSysMain").value.trim();
+          var s = document.getElementById("inpSysSub").value.trim();
+          if (m) appState.title.main = m;
+          appState.title.sub = s || DEFAULT_TITLE.sub;
+          safeSet(TITLE_KEY, JSON.stringify(appState.title));
+          applyTitles();
+          document.getElementById("titleModal").classList.add("hidden");
+          showToast("Tajuk sistem telah dikemas kini.");
+        });
+
+        document.getElementById("btnQuickAddFromDash").addEventListener("click", function () { openVoterModal(null); });
+        document.getElementById("btnAddVoter").addEventListener("click", function () { openVoterModal(null); });
+        document.getElementById("btnPrintNameList").addEventListener("click", printFilteredNameList);
+        document.getElementById("btnExecWhitePrint").addEventListener("click", executeWhiteSheetPrint);
+        document.getElementById("btnCloseWhiteSheet").addEventListener("click", closeWhiteSheetModal);
+        document.getElementById("whitePrintSheetModal").addEventListener("click", function (e) {
+          if (e.target && e.target.id === "whitePrintSheetModal") closeWhiteSheetModal();
+        });
+        document.getElementById("btnCloseVoterModal").addEventListener("click", function () { document.getElementById("voterModal").classList.add("hidden"); });
+        document.getElementById("btnCancelVoterModal").addEventListener("click", function () { document.getElementById("voterModal").classList.add("hidden"); });
+        document.getElementById("voterForm").addEventListener("submit", handleVoterSave);
+
+        ["searchInput", "filterCawangan", "filterBahagian", "filterParti", "filterSayap", "filterStatus"].forEach(function (id) {
+          var el = document.getElementById(id);
+          el.addEventListener("input", renderVotersTable);
+          el.addEventListener("change", renderVotersTable);
+        });
+
+        document.getElementById("votersTableBody").addEventListener("click", function (e) {
+          var t = e.target;
+          if (t.hasAttribute("data-toggle-id")) {
+            if (!canEditAttendance()) { showToast("Mod Bacaan Sahaja tidak dibenarkan mengubah kehadiran."); return; }
+            var tid = t.getAttribute("data-toggle-id");
+            appState.voters = appState.voters.map(function (v) {
+              if (v.id === tid) {
+                v.kehadiran = Number(v.kehadiran) === 1 ? 0 : 1;
+                showToast(v.nama + " ditanda sebagai " + (v.kehadiran === 1 ? "HADIR (1)" : "TIDAK HADIR (0)"));
+              }
+              return v;
+            });
+            saveVoters();
+            renderAll();
+          } else if (t.hasAttribute("data-edit-id")) {
+            openVoterModal(t.getAttribute("data-edit-id"));
+          } else if (t.hasAttribute("data-del-id")) {
+            if (!isAdmin()) return;
+            var did = t.getAttribute("data-del-id");
+            appState.voters = appState.voters.filter(function (v) { return v.id !== did; });
+            saveVoters();
+            renderAll();
+            showToast("Rekod pengundi telah dipadam.");
+          }
+        });
+
+        var openClear = function () {
+          if (!isAdmin()) { showToast("Hanya Admin dibenarkan mengosongkan semua data."); return; }
+          document.getElementById("clearAllModal").classList.remove("hidden");
+        };
+        document.getElementById("btnClearAllCrud").addEventListener("click", openClear);
+        document.getElementById("btnClearAllSystem").addEventListener("click", openClear);
+        document.getElementById("btnCloseClearAll").addEventListener("click", function () { document.getElementById("clearAllModal").classList.add("hidden"); });
+        document.getElementById("btnCancelClearAll").addEventListener("click", function () { document.getElementById("clearAllModal").classList.add("hidden"); });
+        document.getElementById("btnConfirmClearAll").addEventListener("click", function () {
+          if (!isAdmin()) return;
+          appState.voters = [];
+          saveVoters();
+          document.getElementById("clearAllModal").classList.add("hidden");
+          renderAll();
+          showToast("Semua data telah dikosongkan.");
+        });
+
+        ["repDimension", "repCawangan", "repBahagian", "repKehadiran"].forEach(function (id) {
+          document.getElementById(id).addEventListener("change", renderReports);
+        });
+        document.getElementById("btnPrintReport").addEventListener("click", function () { window.print(); });
+        document.getElementById("btnExportReportCsv").addEventListener("click", function () { exportCsv15(getReportRows().subset, "Laporan_Pengundi_2026"); });
+
+        document.getElementById("btnExportCsvMain").addEventListener("click", function () { exportCsv15(appState.voters, "Data_Penuh_Pengundi_15Lajur_2026"); });
+        var csvInput = document.getElementById("csvFileInput");
+        document.getElementById("btnImportCsv").addEventListener("click", function () { if (isAdmin()) csvInput.click(); });
+        csvInput.addEventListener("change", function (e) {
+          var f = e.target.files && e.target.files[0];
+          if (!f) return;
+          var r = new FileReader();
+          r.onload = function (ev) { importCsv15(ev.target.result); e.target.value = ""; };
+          r.readAsText(f);
+        });
+
+        document.getElementById("btnBackupJson").addEventListener("click", function () {
+          var payload = JSON.stringify({ exportedAt: new Date().toISOString(), title: appState.title, voters: appState.voters }, null, 2);
+          var blob = new Blob([payload], { type: "application/json" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "Sandaran_Pengundi_2026_" + TODAY + ".json";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast("Sandaran JSON berjaya dimuat turun.");
+        });
+
+        var jsonInput = document.getElementById("jsonFileInput");
+        document.getElementById("btnRestoreJson").addEventListener("click", function () { if (isAdmin()) jsonInput.click(); });
+        jsonInput.addEventListener("change", function (e) {
+          var f = e.target.files && e.target.files[0];
+          if (!f) return;
+          var r = new FileReader();
+          r.onload = function (ev) {
+            try {
+              var parsed = JSON.parse(ev.target.result);
+              var list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.voters) ? parsed.voters : null);
+              if (!list) { showToast("Format fail JSON tidak sah."); }
+              else {
+                appState.voters = list.map(normalizeVoter);
+                if (parsed && parsed.title && parsed.title.main) {
+                  appState.title = parsed.title;
+                  safeSet(TITLE_KEY, JSON.stringify(appState.title));
+                }
+                saveVoters();
+                renderAll();
+                showToast("Sandaran JSON berjaya dipulihkan.");
+              }
+            } catch (err) {
+              showToast("Gagal membaca fail JSON.");
+            }
+            e.target.value = "";
+          };
+          r.readAsText(f);
+        });
+
+        document.getElementById("btnResetSample").addEventListener("click", function () {
+          if (!isAdmin()) return;
+          appState.voters = SAMPLE_DATA.map(normalizeVoter);
+          saveVoters();
+          renderAll();
+          showToast("Data contoh berjaya dimuatkan.");
+        });
+
+        document.getElementById("btnOpenChangePw").addEventListener("click", function () {
+          if (!appState.session || isReadOnly()) return;
+          document.getElementById("changePwForm").reset();
+          document.getElementById("cpErr").classList.add("hidden");
+          var admin = isAdmin();
+          document.getElementById("cpTargetGroup").classList.toggle("hidden", !admin);
+          document.getElementById("cpRecoveryGroup").classList.toggle("hidden", !admin);
+          document.getElementById("cpTargetUser").value = appState.session.user;
+          if (admin) document.getElementById("cpRecoveryKey").value = authStore.recoveryCode || DEFAULT_AUTH.recoveryCode;
+          document.getElementById("changePwModal").classList.remove("hidden");
+        });
+        document.getElementById("btnCloseChangePw").addEventListener("click", function () { document.getElementById("changePwModal").classList.add("hidden"); });
+        document.getElementById("btnCancelChangePw").addEventListener("click", function () { document.getElementById("changePwModal").classList.add("hidden"); });
+        document.getElementById("changePwForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var errEl = document.getElementById("cpErr");
+          var admin = isAdmin();
+          var targetUser = admin ? document.getElementById("cpTargetUser").value : appState.session.user;
+          var curPass = (document.getElementById("cpCurrentPass").value || "").trim();
+          var newPass = (document.getElementById("cpNewPass").value || "").trim();
+          var conPass = (document.getElementById("cpConfirmPass").value || "").trim();
+          var logged = authStore.accounts.find(function (a) { return a.user === appState.session.user; });
+          if (!logged || logged.pass !== curPass) { errEl.textContent = "Kata laluan semasa tidak tepat."; errEl.classList.remove("hidden"); return; }
+          if (newPass.length < 6) { errEl.textContent = "Kata laluan baharu sekurang-kurangnya 6 aksara."; errEl.classList.remove("hidden"); return; }
+          if (newPass !== conPass) { errEl.textContent = "Pengesahan kata laluan tidak sepadan."; errEl.classList.remove("hidden"); return; }
+          authStore.accounts = authStore.accounts.map(function (a) { return a.user === targetUser ? Object.assign({}, a, { pass: newPass }) : a; });
+          if (admin) {
+            var nr = (document.getElementById("cpRecoveryKey").value || "").trim();
+            if (nr.length >= 4) authStore.recoveryCode = nr;
+          }
+          saveAuthStore();
+          document.getElementById("changePwModal").classList.add("hidden");
+          showToast("Kata laluan bagi '" + targetUser + "' berjaya dikemas kini.");
+        });
+
+        document.getElementById("btnOpenForgotModal").addEventListener("click", function () {
+          document.getElementById("forgotPwForm").reset();
+          document.getElementById("fpErr").classList.add("hidden");
+          document.getElementById("forgotPwModal").classList.remove("hidden");
+        });
+        document.getElementById("btnCloseForgotPw").addEventListener("click", function () { document.getElementById("forgotPwModal").classList.add("hidden"); });
+        document.getElementById("btnCancelForgotPw").addEventListener("click", function () { document.getElementById("forgotPwModal").classList.add("hidden"); });
+        document.getElementById("forgotPwForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var errEl = document.getElementById("fpErr");
+          var targetUser = document.getElementById("fpTargetUser").value;
+          var rec = (document.getElementById("fpRecoveryCode").value || "").trim();
+          var newPass = (document.getElementById("fpNewPass").value || "").trim();
+          var conPass = (document.getElementById("fpConfirmPass").value || "").trim();
+          if (rec !== authStore.recoveryCode) { errEl.textContent = "Kod Pemulihan Induk tidak sah."; errEl.classList.remove("hidden"); return; }
+          if (newPass.length < 6) { errEl.textContent = "Kata laluan baharu sekurang-kurangnya 6 aksara."; errEl.classList.remove("hidden"); return; }
+          if (newPass !== conPass) { errEl.textContent = "Pengesahan kata laluan tidak sepadan."; errEl.classList.remove("hidden"); return; }
+          authStore.accounts = authStore.accounts.map(function (a) { return a.user === targetUser ? Object.assign({}, a, { pass: newPass }) : a; });
+          saveAuthStore();
+          document.getElementById("forgotPwModal").classList.add("hidden");
+          document.getElementById("inputUser").value = targetUser;
+          showToast("Kata laluan berjaya ditetapkan semula.");
+        });
+      }
+
+      loadState();
+      applyTitles();
+      bindEvents();
+      updateAuthScreen();
+    })();
+  </script>
+</body>
+</html>
