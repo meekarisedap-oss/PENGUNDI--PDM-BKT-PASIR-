@@ -1473,8 +1473,9 @@
           <div class="panel">
             <h3 style="font-size:0.92rem;color:var(--cyan-bright);margin-bottom:8px;">Status Penyimpanan Tempatan &amp; Awan</h3>
             <p id="storageStatusText" style="font-size:0.82rem;color:var(--text-muted);"></p>
-            <div style="margin-top:10px;">
+            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn btn-secondary btn-sm" id="btnForceCloudPush">Tolak Data Semasa Ke Awan Sekarang</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnRetryCloudConn">Sambung Semula Awan</button>
             </div>
           </div>
         </section>
@@ -2702,10 +2703,10 @@
             badge.textContent = "Awan: Aktif (Firestore)";
             badge.className = "badge b-pn";
           } else if (err) {
-            badge.textContent = "Awan: Semak Rules";
+            badge.textContent = "Awan: Semak Rules / Rangkaian";
             badge.className = "badge b-none";
           } else {
-            badge.textContent = "Awan: Tempatan";
+            badge.textContent = "Awan: Menyambung...";
             badge.className = "badge b-none";
           }
         }
@@ -2913,16 +2914,20 @@
           pushAllToCloud(true);
         });
 
-        document.getElementById("btnOpenChangePw").addEventListener("click", function () {
-          if (!appState.session || isReadOnly()) return;
-          document.getElementById("changePwForm").reset();
-          document.getElementById("cpErr").classList.add("hidden");
-          var admin = isAdmin();
-          document.getElementById("cpTargetGroup").classList.toggle("hidden", !admin);
-          document.getElementById("cpRecoveryGroup").classList.toggle("hidden", !admin);
-          document.getElementById("cpTargetUser").value = appState.session.user;
-          if (admin) document.getElementById("cpRecoveryKey").value = authStore.recoveryCode || DEFAULT_AUTH.recoveryCode;
-          document.getElementById("changePwModal").classList.remove("hidden");
+        document.getElementById("btnRetryCloudConn").addEventListener("click", function () {
+          if (window.__cloudSync && typeof window.__cloudSync.init === "function") {
+            showToast("Menyambung semula ke Firebase Firestore...");
+            window.__cloudSync.init(function (remote) {
+              if (remote && Array.isArray(remote.voters)) {
+                appState.voters = remote.voters.map(normalizeVoter);
+                safeSet(DB_KEY, JSON.stringify(appState.voters));
+                renderAll();
+              }
+              renderStorageInfo();
+            }, function () {
+              updateCloudBadgeUI();
+            });
+          }
         });
         document.getElementById("btnCloseChangePw").addEventListener("click", function () { document.getElementById("changePwModal").classList.add("hidden"); });
         document.getElementById("btnCancelChangePw").addEventListener("click", function () { document.getElementById("changePwModal").classList.add("hidden"); });
