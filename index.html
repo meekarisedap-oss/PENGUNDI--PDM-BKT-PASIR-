@@ -1468,7 +1468,7 @@
           </div>
 
           <div class="panel">
-            <h3 style="font-size:0.92rem;color:var(--cyan-bright);margin-bottom:8px;">Status Penyimpanan Tempatan</h3>
+            <h3 style="font-size:0.92rem;color:var(--cyan-bright);margin-bottom:8px;">Status Penyimpanan Tempatan &amp; Awan</h3>
             <p id="storageStatusText" style="font-size:0.82rem;color:var(--text-muted);"></p>
           </div>
         </section>
@@ -1694,15 +1694,28 @@
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyC2nP-1zfZnWEJJc2lwNbqIiyUi97B0_IM",
+      authDomain: "pengundi-pdm-bkt--pasir.firebaseapp.com",
+      projectId: "pengundi-pdm-bkt--pasir",
+      storageBucket: "pengundi-pdm-bkt--pasir.firebasestorage.app",
+      messagingSenderId: "250511571231",
+      appId: "1:250511571231:web:86294a9b739d15ba2d982a"
+    };
+
     window.__cloudSync = {
       ready: false,
       user: null,
       db: null,
-      appId: typeof __app_id !== "undefined" ? __app_id : "pdm-bkt-pasir-2026",
+      appId: typeof __app_id !== "undefined" && __app_id ? __app_id : "pengundi-pdm-bkt--pasir",
       init: async function (onRemoteUpdate) {
         try {
-          if (typeof __firebase_config === "undefined" || !__firebase_config) return;
-          const firebaseConfig = JSON.parse(__firebase_config);
+          let firebaseConfig = DEFAULT_FIREBASE_CONFIG;
+          if (typeof __firebase_config !== "undefined" && __firebase_config) {
+            firebaseConfig = JSON.parse(__firebase_config);
+          }
+          if (!firebaseConfig || !firebaseConfig.apiKey || !firebaseConfig.projectId) return;
+
           const app = initializeApp(firebaseConfig);
           const auth = getAuth(app);
           const db = getFirestore(app);
@@ -2575,8 +2588,12 @@
       }
 
       function renderStorageInfo() {
+        var cloudStatus = (window.__cloudSync && window.__cloudSync.ready)
+          ? "<span style='color:#34d399;font-weight:700;'>Aktif (Firebase Firestore)</span>"
+          : "<span style='color:#94b8c4;font-weight:700;'>Simpanan Tempatan Pelayar</span>";
         document.getElementById("storageStatusText").innerHTML =
-          "Jumlah rekod aktif: <strong style='color:var(--cyan-bright);'>" + appState.voters.length + " rekod</strong>. " +
+          "Jumlah rekod aktif: <strong style='color:var(--cyan-bright);'>" + appState.voters.length + " rekod</strong> | " +
+          "Penyelarasan Awan: " + cloudStatus + " | " +
           "Simpanan terakhir: <strong style='color:#fff;'>" + esc(appState.lastSaved) + "</strong>.";
       }
 
@@ -2859,6 +2876,7 @@
             if (appState.session) renderAll();
             else applyTitles();
           }
+          renderStorageInfo();
         });
       }
     })();
