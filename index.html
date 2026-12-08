@@ -1077,7 +1077,10 @@
         <section id="tab-dashboard" class="tab-pane">
           <div class="section-header">
             <h2>Ringkasan Eksekutif &amp; Statistik Masa Nyata</h2>
-            <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <span id="cloudBadgeTop" class="badge b-none" style="padding:7px 11px;font-size:0.74rem;">
+                Awan: Menyambung...
+              </span>
               <span class="badge b-ahli" style="padding:7px 12px;font-size:0.78rem;">
                 Kemas Kini Langsung: <strong id="badgeHadir">0</strong> / <strong id="badgeTotal">0</strong> Hadir
               </span>
@@ -1470,6 +1473,9 @@
           <div class="panel">
             <h3 style="font-size:0.92rem;color:var(--cyan-bright);margin-bottom:8px;">Status Penyimpanan Tempatan &amp; Awan</h3>
             <p id="storageStatusText" style="font-size:0.82rem;color:var(--text-muted);"></p>
+            <div style="margin-top:10px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnForceCloudPush">Tolak Data Semasa Ke Awan Sekarang</button>
+            </div>
           </div>
         </section>
       </main>
@@ -1692,7 +1698,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyC2nP-1zfZnWEJJc2lwNbqIiyUi97B0_IM",
@@ -1705,16 +1711,21 @@
 
     window.__cloudSync = {
       ready: false,
+      errorMsg: "",
       user: null,
       db: null,
       appId: typeof __app_id !== "undefined" && __app_id ? __app_id : "pengundi-pdm-bkt--pasir",
-      init: async function (onRemoteUpdate) {
+      init: async function (onRemoteUpdate, onStatusChange) {
         try {
           let firebaseConfig = DEFAULT_FIREBASE_CONFIG;
           if (typeof __firebase_config !== "undefined" && __firebase_config) {
             firebaseConfig = JSON.parse(__firebase_config);
           }
-          if (!firebaseConfig || !firebaseConfig.apiKey || !firebaseConfig.projectId) return;
+          if (!firebaseConfig || !firebaseConfig.apiKey || !firebaseConfig.projectId) {
+            this.errorMsg = "Konfigurasi Firebase tiada";
+            if (typeof onStatusChange === "function") onStatusChange(false, this.errorMsg);
+            return;
+          }
 
           const app = initializeApp(firebaseConfig);
           const auth = getAuth(app);
@@ -1728,33 +1739,58 @@
           }
 
           this.user = auth.currentUser;
-          if (!this.user) return;
+          if (!this.user) {
+            this.errorMsg = "Gagal log masuk Anonymous";
+            if (typeof onStatusChange === "function") onStatusChange(false, this.errorMsg);
+            return;
+          }
           this.ready = true;
+          this.errorMsg = "";
+          if (typeof onStatusChange === "function") onStatusChange(true, "Aktif (Firebase Firestore)");
 
           const stateRef = doc(db, "artifacts", this.appId, "public", "data", "sistem_pengundi_2026", "main_state");
+
+          try {
+            const firstSnap = await getDoc(stateRef);
+            if (firstSnap.exists() && typeof onRemoteUpdate === "function") {
+              onRemoteUpdate(firstSnap.data(), true);
+            } else if (typeof onRemoteUpdate === "function") {
+              onRemoteUpdate(null, true);
+            }
+          } catch (readErr) {
+            console.warn("Initial getDoc error:", readErr);
+          }
+
           onSnapshot(stateRef, (snap) => {
             if (snap.exists() && typeof onRemoteUpdate === "function") {
-              onRemoteUpdate(snap.data());
+              onRemoteUpdate(snap.data(), false);
             }
           }, (err) => {
             console.warn("Cloud sync listener error:", err);
+            this.errorMsg = err && err.message ? err.message : "Ralat kebenaran Firestore";
+            if (typeof onStatusChange === "function") onStatusChange(this.ready, this.errorMsg);
           });
         } catch (e) {
           console.warn("Cloud sync tidak aktif, menggunakan simpanan pelayar:", e);
+          this.errorMsg = e && e.message ? e.message : "Gagal sambung Firebase";
+          if (typeof onStatusChange === "function") onStatusChange(false, this.errorMsg);
         }
       },
       pushState: async function (payload) {
-        if (!this.ready || !this.user || !this.db) return;
+        if (!this.ready || !this.user || !this.db) return false;
         try {
           const stateRef = doc(this.db, "artifacts", this.appId, "public", "data", "sistem_pengundi_2026", "main_state");
           await setDoc(stateRef, {
             votersJson: JSON.stringify(payload.voters || []),
             title: payload.title || null,
             authJson: payload.auth ? JSON.stringify(payload.auth) : null,
+            hasInitializedCloud: true,
             updatedAt: new Date().toISOString()
           }, { merge: true });
+          return true;
         } catch (e) {
           console.warn("Gagal menghantar kemas kini ke awan:", e);
+          return false;
         }
       }
     };
@@ -1862,27 +1898,29 @@
         };
       }
 
-      function saveVoters() {
-        appState.lastSaved = new Date().toLocaleString("ms-MY");
-        safeSet(DB_KEY, JSON.stringify(appState.voters));
+      function pushAllToCloud(showNotify) {
         if (window.__cloudSync && typeof window.__cloudSync.pushState === "function") {
           window.__cloudSync.pushState({
             voters: appState.voters,
             title: appState.title,
             auth: authStore
+          }).then(function (ok) {
+            if (showNotify) {
+              showToast(ok ? "Data berjaya diselaraskan ke awan Firebase." : "Awan belum bersedia atau ralat kebenaran.");
+            }
           });
         }
       }
 
+      function saveVoters() {
+        appState.lastSaved = new Date().toLocaleString("ms-MY");
+        safeSet(DB_KEY, JSON.stringify(appState.voters));
+        pushAllToCloud(false);
+      }
+
       function saveAuthStore() {
         safeSet(AUTH_KEY, JSON.stringify(authStore));
-        if (window.__cloudSync && typeof window.__cloudSync.pushState === "function") {
-          window.__cloudSync.pushState({
-            voters: appState.voters,
-            title: appState.title,
-            auth: authStore
-          });
-        }
+        pushAllToCloud(false);
       }
 
       function loadState() {
@@ -1907,7 +1945,7 @@
           }
         } else {
           appState.voters = SAMPLE_DATA.map(normalizeVoter);
-          saveVoters();
+          safeSet(DB_KEY, JSON.stringify(appState.voters));
         }
 
         try {
@@ -2514,7 +2552,7 @@
         appState.voters = imported;
         saveVoters();
         renderAll();
-        showToast("Berjaya mengimport " + imported.length + " rekod CSV.");
+        showToast("Berjaya mengimport " + imported.length + " rekod CSV & dihantar ke awan.");
       }
 
       function openVoterModal(voterId) {
@@ -2587,14 +2625,39 @@
         renderAll();
       }
 
+      function updateCloudBadgeUI() {
+        var ready = !!(window.__cloudSync && window.__cloudSync.ready);
+        var err = (window.__cloudSync && window.__cloudSync.errorMsg) ? window.__cloudSync.errorMsg : "";
+        var badge = document.getElementById("cloudBadgeTop");
+        if (badge) {
+          if (ready && !err) {
+            badge.textContent = "Awan: Aktif (Firestore)";
+            badge.className = "badge b-pn";
+          } else if (err) {
+            badge.textContent = "Awan: Semak Rules";
+            badge.className = "badge b-none";
+          } else {
+            badge.textContent = "Awan: Tempatan";
+            badge.className = "badge b-none";
+          }
+        }
+        renderStorageInfo();
+      }
+
       function renderStorageInfo() {
         var cloudStatus = (window.__cloudSync && window.__cloudSync.ready)
           ? "<span style='color:#34d399;font-weight:700;'>Aktif (Firebase Firestore)</span>"
           : "<span style='color:#94b8c4;font-weight:700;'>Simpanan Tempatan Pelayar</span>";
-        document.getElementById("storageStatusText").innerHTML =
-          "Jumlah rekod aktif: <strong style='color:var(--cyan-bright);'>" + appState.voters.length + " rekod</strong> | " +
-          "Penyelarasan Awan: " + cloudStatus + " | " +
-          "Simpanan terakhir: <strong style='color:#fff;'>" + esc(appState.lastSaved) + "</strong>.";
+        var errTxt = (window.__cloudSync && window.__cloudSync.errorMsg)
+          ? " <span style='color:#fda4af;'>(" + esc(window.__cloudSync.errorMsg) + ")</span>"
+          : "";
+        var el = document.getElementById("storageStatusText");
+        if (el) {
+          el.innerHTML =
+            "Jumlah rekod aktif: <strong style='color:var(--cyan-bright);'>" + appState.voters.length + " rekod</strong> | " +
+            "Penyelarasan Awan: " + cloudStatus + errTxt + " | " +
+            "Simpanan terakhir: <strong style='color:#fff;'>" + esc(appState.lastSaved) + "</strong>.";
+        }
       }
 
       function renderAll() {
@@ -2632,7 +2695,7 @@
           appState.title = { main: DEFAULT_TITLE.main, sub: DEFAULT_TITLE.sub };
           safeSet(TITLE_KEY, JSON.stringify(appState.title));
           applyTitles();
-          if (window.__cloudSync) window.__cloudSync.pushState({ voters: appState.voters, title: appState.title, auth: authStore });
+          pushAllToCloud(false);
           document.getElementById("titleModal").classList.add("hidden");
           showToast("Tajuk sistem dikembalikan ke lalai.");
         });
@@ -2644,7 +2707,7 @@
           appState.title.sub = s || DEFAULT_TITLE.sub;
           safeSet(TITLE_KEY, JSON.stringify(appState.title));
           applyTitles();
-          if (window.__cloudSync) window.__cloudSync.pushState({ voters: appState.voters, title: appState.title, auth: authStore });
+          pushAllToCloud(false);
           document.getElementById("titleModal").classList.add("hidden");
           showToast("Tajuk sistem telah dikemas kini.");
         });
@@ -2778,6 +2841,10 @@
           showToast("Data contoh berjaya dimuatkan.");
         });
 
+        document.getElementById("btnForceCloudPush").addEventListener("click", function () {
+          pushAllToCloud(true);
+        });
+
         document.getElementById("btnOpenChangePw").addEventListener("click", function () {
           if (!appState.session || isReadOnly()) return;
           document.getElementById("changePwForm").reset();
@@ -2844,10 +2911,15 @@
       updateAuthScreen();
 
       if (window.__cloudSync && typeof window.__cloudSync.init === "function") {
-        window.__cloudSync.init(function (remote) {
-          if (!remote) return;
+        window.__cloudSync.init(function (remote, isInitialLoad) {
+          if (!remote) {
+            if (isInitialLoad && appState.voters.length > 0) {
+              pushAllToCloud(false);
+            }
+            return;
+          }
           var changed = false;
-          if (remote.votersJson) {
+          if (typeof remote.votersJson === "string") {
             try {
               var rv = JSON.parse(remote.votersJson);
               if (Array.isArray(rv)) {
@@ -2862,7 +2934,7 @@
             safeSet(TITLE_KEY, JSON.stringify(appState.title));
             changed = true;
           }
-          if (remote.authJson) {
+          if (typeof remote.authJson === "string") {
             try {
               var ra = JSON.parse(remote.authJson);
               if (ra && Array.isArray(ra.accounts)) {
@@ -2877,6 +2949,8 @@
             else applyTitles();
           }
           renderStorageInfo();
+        }, function () {
+          updateCloudBadgeUI();
         });
       }
     })();
