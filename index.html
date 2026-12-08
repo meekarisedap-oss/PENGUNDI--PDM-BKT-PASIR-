@@ -1698,7 +1698,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, getDocs, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyC2nP-1zfZnWEJJc2lwNbqIiyUi97B0_IM",
@@ -1708,6 +1708,8 @@
       messagingSenderId: "250511571231",
       appId: "1:250511571231:web:86294a9b739d15ba2d982a"
     };
+
+    const CHUNK_SIZE = 250;
 
     window.__cloudSync = {
       ready: false,
@@ -1749,21 +1751,59 @@
           if (typeof onStatusChange === "function") onStatusChange(true, "Aktif (Firebase Firestore)");
 
           const stateRef = doc(db, "artifacts", this.appId, "public", "data", "sistem_pengundi_2026", "main_state");
+          const chunksCol = collection(db, "artifacts", this.appId, "public", "data", "sistem_pengundi_2026_chunks");
+
+          const assembleRemoteState = async (metaData) => {
+            if (!metaData) return null;
+            let votersList = null;
+            if (Array.isArray(metaData.voters) && !metaData.useChunks) {
+              votersList = metaData.voters;
+            } else if (typeof metaData.votersJson === "string" && !metaData.useChunks) {
+              try {
+                votersList = JSON.parse(metaData.votersJson);
+              } catch (e) {
+                votersList = null;
+              }
+            } else if (metaData.useChunks || Number(metaData.chunkCount) > 0) {
+              const snapChunks = await getDocs(chunksCol);
+              const ordered = [];
+              snapChunks.forEach((d) => {
+                const cd = d.data();
+                if (cd && Array.isArray(cd.items)) {
+                  ordered.push({ idx: Number(cd.index) || 0, items: cd.items });
+                }
+              });
+              ordered.sort((a, b) => a.idx - b.idx);
+              votersList = [];
+              ordered.forEach((part) => {
+                votersList = votersList.concat(part.items);
+              });
+            }
+            return {
+              voters: votersList,
+              title: metaData.title || null,
+              auth: metaData.auth || (typeof metaData.authJson === "string" ? JSON.parse(metaData.authJson) : null)
+            };
+          };
 
           try {
             const firstSnap = await getDoc(stateRef);
             if (firstSnap.exists() && typeof onRemoteUpdate === "function") {
-              onRemoteUpdate(firstSnap.data(), true);
+              const assembled = await assembleRemoteState(firstSnap.data());
+              onRemoteUpdate(assembled, true);
             } else if (typeof onRemoteUpdate === "function") {
               onRemoteUpdate(null, true);
             }
           } catch (readErr) {
             console.warn("Initial getDoc error:", readErr);
+            this.errorMsg = readErr && readErr.message ? readErr.message : "Ralat baca Firestore";
+            if (typeof onStatusChange === "function") onStatusChange(this.ready, this.errorMsg);
           }
 
-          onSnapshot(stateRef, (snap) => {
+          onSnapshot(stateRef, async (snap) => {
             if (snap.exists() && typeof onRemoteUpdate === "function") {
-              onRemoteUpdate(snap.data(), false);
+              const assembled = await assembleRemoteState(snap.data());
+              onRemoteUpdate(assembled, false);
             }
           }, (err) => {
             console.warn("Cloud sync listener error:", err);
@@ -1780,16 +1820,42 @@
         if (!this.ready || !this.user || !this.db) return false;
         try {
           const stateRef = doc(this.db, "artifacts", this.appId, "public", "data", "sistem_pengundi_2026", "main_state");
+          const chunksCol = collection(this.db, "artifacts", this.appId, "public", "data", "sistem_pengundi_2026_chunks");
+          const voters = Array.isArray(payload.voters) ? payload.voters : [];
+
+          // Padam chunk lama jika ada sebelum tulis chunk baharu
+          const existingChunks = await getDocs(chunksCol);
+          const delPromises = [];
+          existingChunks.forEach((d) => delPromises.push(deleteDoc(d.ref)));
+          await Promise.all(delPromises);
+
+          const chunkTotal = Math.ceil(voters.length / CHUNK_SIZE);
+          const writePromises = [];
+          for (let i = 0; i < chunkTotal; i++) {
+            const slice = voters.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
+            const chunkDocRef = doc(chunksCol, "chunk_" + i);
+            writePromises.push(setDoc(chunkDocRef, {
+              index: i,
+              items: slice
+            }));
+          }
+          await Promise.all(writePromises);
+
           await setDoc(stateRef, {
-            votersJson: JSON.stringify(payload.voters || []),
+            useChunks: true,
+            chunkCount: chunkTotal,
+            totalRecords: voters.length,
             title: payload.title || null,
-            authJson: payload.auth ? JSON.stringify(payload.auth) : null,
+            auth: payload.auth || null,
             hasInitializedCloud: true,
             updatedAt: new Date().toISOString()
           }, { merge: true });
+
+          this.errorMsg = "";
           return true;
         } catch (e) {
           console.warn("Gagal menghantar kemas kini ke awan:", e);
+          this.errorMsg = e && e.message ? e.message : "Ralat tulis Firestore";
           return false;
         }
       }
@@ -1905,8 +1971,10 @@
             title: appState.title,
             auth: authStore
           }).then(function (ok) {
+            updateCloudBadgeUI();
             if (showNotify) {
-              showToast(ok ? "Data berjaya diselaraskan ke awan Firebase." : "Awan belum bersedia atau ralat kebenaran.");
+              var extra = (window.__cloudSync && window.__cloudSync.errorMsg) ? (" — " + window.__cloudSync.errorMsg) : "";
+              showToast(ok ? "Data berjaya diselaraskan ke awan Firebase." : ("Awan belum bersedia atau ralat kebenaran" + extra));
             }
           });
         }
@@ -2919,29 +2987,19 @@
             return;
           }
           var changed = false;
-          if (typeof remote.votersJson === "string") {
-            try {
-              var rv = JSON.parse(remote.votersJson);
-              if (Array.isArray(rv)) {
-                appState.voters = rv.map(normalizeVoter);
-                safeSet(DB_KEY, JSON.stringify(appState.voters));
-                changed = true;
-              }
-            } catch (e) {}
+          if (Array.isArray(remote.voters)) {
+            appState.voters = remote.voters.map(normalizeVoter);
+            safeSet(DB_KEY, JSON.stringify(appState.voters));
+            changed = true;
           }
           if (remote.title && remote.title.main) {
             appState.title = remote.title;
             safeSet(TITLE_KEY, JSON.stringify(appState.title));
             changed = true;
           }
-          if (typeof remote.authJson === "string") {
-            try {
-              var ra = JSON.parse(remote.authJson);
-              if (ra && Array.isArray(ra.accounts)) {
-                authStore = ra;
-                safeSet(AUTH_KEY, JSON.stringify(authStore));
-              }
-            } catch (e) {}
+          if (remote.auth && Array.isArray(remote.auth.accounts)) {
+            authStore = remote.auth;
+            safeSet(AUTH_KEY, JSON.stringify(authStore));
           }
           if (changed) {
             appState.lastSaved = new Date().toLocaleString("ms-MY") + " (Selaras Awan)";
